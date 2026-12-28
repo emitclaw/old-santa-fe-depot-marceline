@@ -602,7 +602,7 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v12.bin.gz");
+      const resp = await fetch("data/wdhm-depot-v14.bin.gz");
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
@@ -848,7 +848,7 @@
         porchExtrasGroup.add(lg);
       }
 
-      // 8 Delicate Hanging Micro-Chains from wall-mount through-holes down to canopy roof sockets!
+      // 7 Authentic Hanging Micro-Chains (3 on Trackside long side + 4 on SW Main Entrance) from wall-mount through-holes down to canopy roof sockets!
       const linkGeo = new THREE.TorusGeometry(0.0052, 0.0017, 7, 12);
       for (const ch of header.chains) {
         const pTop = new THREE.Vector3(...ch.top);
