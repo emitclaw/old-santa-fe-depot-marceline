@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has("fbclid")) {
+          params.delete("fbclid");
+          var qs = params.toString();
+          var cleanUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+          window.history.replaceState(window.history.state, "", cleanUrl);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - Interactive 3D Model</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-day-1: #3b5374;
+      --bg-day-2: #1c2838;
+      --bg-night-1: #111a2e;
+      --bg-night-2: #060911;
+      --panel: rgba(15, 21, 32, 0.88);
+      --panel-solid: #121a27;
+      --border: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(240, 180, 76, 0.48);
+      --text: #f3f6fb;
+      --muted: #a5b6cd;
+      --accent: #f0b44c;
+      --accent-strong: #ffd17a;
+      --crimson: #8e2f26;
+      --teal: #4fd1c5;
+      --target-size: 36px;
+      accent-color: var(--accent);
+      scrollbar-color: #4b5a70 #121a27;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      block-size: 100%;
+      background: radial-gradient(circle at 50% 32%, var(--bg-day-1), var(--bg-day-2) 80%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+    body[data-env="night"] {
+      background: radial-gradient(circle at 50% 28%, var(--bg-night-1), var(--bg-night-2) 78%);
+    }
+    h1, h2, h3 { margin: 0; text-wrap: balance; }
+    p { margin: 0; text-wrap: pretty; }
+    :where(button, a, input, select):focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+    }
+    button, a.btn-link {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      min-block-size: var(--target-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    button:hover, a.btn-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+    button[aria-pressed="true"], button.active {
+      background: rgba(240, 180, 76, 0.22);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent-strong);
+      color: #14171f;
+      font-weight: 700;
+    }
+    button.primary:hover { background: var(--accent-strong); }
+
+    /* ==================== LOADING OVERLAY ==================== */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(36, 48, 68, 0.94), rgba(10, 14, 22, 0.98) 76%);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.28s ease;
+    }
+    #loader[hidden] { display: none; }
+    .loader-card {
+      width: min(420px, 100%);
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      display: grid;
+      gap: 10px;
+    }
+    .loader-badge {
+      justify-self: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(240, 180, 76, 0.12);
+      border: 1px solid rgba(240, 180, 76, 0.35);
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+    .loader-card h1 { font-size: 19px; }
+    .loader-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 18%;
+      background: linear-gradient(90deg, var(--crimson), var(--accent));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* ==================== 3D VIEWER WORKSPACE ==================== */
+    #canvas-wrap { position: fixed; inset: 0; z-index: 0; }
+    canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      touch-action: none;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    canvas:active { cursor: grabbing; }
+
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    header.topbar {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(240, 180, 76, 0.38);
+      flex: none;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+
+    .middle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    aside.control-panel {
+      pointer-events: auto;
+      width: 304px;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      backdrop-filter: blur(10px);
+      display: grid;
+      gap: 12px;
+    }
+    aside.control-panel.collapsed { display: none; }
+    .sec {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec:last-child { border-bottom: 0; padding-bottom: 0; }
+    .sec h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .field-hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+    /* Brand-Consistent Accessible Range Slider (Modern Web Guidance) */
+    .slider-row { display: grid; gap: 4px; font-size: 12px; }
+    .slider-row .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+    }
+    .slider-row .slider-head label { color: var(--text); font-weight: 600; }
+    .slider-row .slider-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      --slider-track-size: 0.45rem;
+      --slider-thumb-size: 1.15rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: rgba(255, 255, 255, 0.22);
+      --slider-fill-color: var(--accent);
+      --slider-thumb-color: var(--accent-strong);
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 0);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.1rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid #141923;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid #141923;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent-strong);
+      outline-offset: 4px;
+    }
+
+    .info-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      max-width: 330px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+    }
+    .info-pill strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 13px; }
+
+    footer.cam-bar {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .cam-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hint-text { font-size: 12px; color: var(--muted); }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 22px 24px;
+      max-width: 520px;
+      width: calc(100% - 32px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    dialog::backdrop {
+      background: rgba(5, 8, 13, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    dialog h1 { font-size: 18px; margin-bottom: 10px; color: var(--accent); }
+    dialog ul { margin: 0 0 16px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    dialog li strong { color: var(--text); }
+
+    .sr-only {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      white-space: nowrap !important;
+    }
+
+    @media (max-width: 900px) {
+      aside.control-panel { width: 262px; }
+      .info-pill { display: none; }
+      .hint-text { display: none; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-env="day">
+
+  <!-- ==================== LOADING OVERLAY ==================== -->
+  <section id="loader" aria-label="Loading 3D Depot Geometry">
+    <div class="loader-card">
+      <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
+      <h1>1913 AT&amp;SF Old Santa Fe Depot</h1>
+      <p id="loader-status" class="loader-sub">
+        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (619,580 triangles)...
+      </p>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="loader-bar" class="progress-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3D CANVAS ==================== -->
+  <main id="canvas-wrap" aria-label="Interactive 3D Old Santa Fe Depot Viewer"></main>
+
+  <!-- ==================== HUD OVERLAY ==================== -->
+  <div id="hud">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <h1>1913 Old Santa Fe Depot - Marceline, MO</h1>
+          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model</span>
+        </div>
+      </div>
+
+      <div class="quick-bar" role="toolbar" aria-label="Quick Scene Controls">
+        <button type="button" id="quick-day-btn" data-env-btn="day" aria-pressed="true">Day Mode</button>
+        <button type="button" id="quick-night-btn" data-env-btn="night" aria-pressed="false">Night Mode</button>
+        <div class="divider-v" aria-hidden="true"></div>
+        <button type="button" id="quick-lights-btn" aria-pressed="false">Interior Lights: OFF</button>
+        <button type="button" id="quick-roof-btn" aria-pressed="false">Lift Roof Off</button>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="toggle-panel-btn" aria-expanded="true">Controls</button>
+        <button type="button" id="help-btn">Help</button>
+      </div>
+    </header>
+
+    <div class="middle-row">
+      <aside id="control-panel" class="control-panel" aria-label="Depot Model Controls">
+        <div class="sec">
+          <h2>Removable Roof &amp; Chimney Handle</h2>
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="roof-slider">Raise Roof Lid</label>
+              <span id="roof-val" class="slider-val">Seated on Shelf</span>
+            </div>
+            <input
+              id="roof-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              aria-valuetext="Seated on internal 45-degree shelf"
+            >
+          </div>
+          <div class="btn-grid">
+            <button type="button" id="roof-seat-btn" aria-pressed="true">Seated (0%)</button>
+            <button type="button" id="roof-lift-btn" aria-pressed="false">Raised (100%)</button>
+          </div>
+          <p class="field-hint">
+            Tip: You can also click directly on the central brick chimney grab handle in 3D to lift or seat the light-gray roof lid.
+          </p>
+        </div>
+
+        <div class="sec">
+          <h2>Day / Night &amp; Interior Lighting</h2>
+          <div class="btn-grid">
+            <button type="button" data-env-btn="day" aria-pressed="true">Daylight</button>
+            <button type="button" data-env-btn="night" aria-pressed="false">Nighttime</button>
+          </div>
+          <div class="btn-grid">
+            <button type="button" id="interior-lights-toggle" aria-pressed="false" style="grid-column: 1 / -1;">
+              Interior &amp; Porch Lights: OFF
+            </button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="light-level-slider">Interior Glow Level</label>
+              <span id="light-level-val" class="slider-val">100%</span>
+            </div>
+            <input
+              id="light-level-slider"
+              type="range"
+              min="30"
+              max="220"
+              value="100"
+              aria-valuetext="100 percent interior light brightness"
+            >
+          </div>
+        </div>
+
+        <div class="sec">
+          <h2>Architectural &amp; Print Details</h2>
+          <div class="btn-grid">
+            <button type="button" id="porch-extras-toggle" aria-pressed="true" style="grid-column: 1 / -1;">
+              Prairie Porch Lamps &amp; Chains: ON
+            </button>
+          </div>
+          <div class="btn-grid">
+            <button type="button" data-finish="ams4" aria-pressed="true">4-Color AMS</button>
+            <button type="button" data-finish="mono" aria-pressed="false">Single-Color</button>
+          </div>
+          <div class="btn-grid">
+            <button type="button" id="spin-toggle" aria-pressed="false" style="grid-column: 1 / -1;">
+              Auto-Spin Turntable: OFF
+            </button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h2>Display Base</h2>
+          <div class="btn-grid-3">
+            <button type="button" data-base="platform" aria-pressed="true">Platform</button>
+            <button type="button" data-base="p1s" aria-pressed="false">P1S Bed</button>
+            <button type="button" data-base="none" aria-pressed="false">360 Off</button>
+          </div>
+          <p id="base-hint" class="field-hint">
+            Marceline brick station platform &amp; AT&amp;SF mainline track. Switch to 360 Off to inspect the hollow underside.
+          </p>
+        </div>
+      </aside>
+
+      <div id="info-pill" class="info-pill" aria-live="polite">
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (1:160 / 16" / 24")</strong>
+        Exact watertight CAD mesh: running-bond brickwork, open see-through window frames, 12 vertical-filled 45-deg diamonds, hollow-arch Prairie corner finials, through-wall chain mounts, and removable chimney-handle roof lid.
+      </div>
+    </div>
+
+    <footer class="cam-bar">
+      <div class="cam-buttons" role="group" aria-label="Camera Viewpoints">
+        <button type="button" data-cam="hero">Trackside 3/4</button>
+        <button type="button" data-cam="sw">SW Entrance</button>
+        <button type="button" data-cam="street">Street-Side</button>
+        <button type="button" data-cam="ne">NE Beanery</button>
+        <button type="button" data-cam="inside">Inside (Lift Roof)</button>
+        <button type="button" data-cam="finial">Finials &amp; Diamonds</button>
+        <button type="button" data-cam="porch">Porch &amp; Lamps</button>
+      </div>
+      <span class="hint-text">Drag: Orbit 360 | Click Chimney: Lift Roof | Scroll: Zoom</span>
+    </footer>
+  </div>
+
+  <div id="sr-status" class="sr-only" aria-live="polite"></div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title" closedby="any">
+    <h1 id="help-title">How to Explore the 1913 Old Santa Fe Depot</h1>
+    <ul>
+      <li><strong>Raise &amp; Lower the Roof:</strong> Drag the <strong>Raise Roof Lid</strong> slider, click <strong>Lift Roof Off</strong>, or click directly on the <strong>central brick chimney grab handle</strong> in the 3D view to lift the light-gray roof off its internal 45-degree shelf and peer inside.</li>
+      <li><strong>Interior &amp; Porch Lighting:</strong> Toggle <strong>Interior Lights</strong> ON or OFF at any time to shine warm 2700K incandescent light out through all ~90 open see-through window sash frames and light up the 5 optional square Prairie porch lamps.</li>
+      <li><strong>Day &amp; Night Modes:</strong> Switch between sunny Missouri <strong>Day Mode</strong> and twilight <strong>Night Mode</strong> (Night Mode automatically turns on the interior lights if they are off, and you can still toggle the lights freely).</li>
+      <li><strong>Print Inspection:</strong> Switch the Display Base between the <strong>Marceline Brick Platform &amp; Track</strong>, the <strong>256 x 256 mm Bambu Lab P1S PEI Build Plate</strong>, or <strong>360 Off</strong> to tumble underneath the open-bottom hollow shell.</li>
+    </ul>
+    <form method="dialog" style="display:flex;justify-content:flex-end;">
+      <button class="primary" value="close" autofocus>Got It</button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const loaderEl = document.getElementById("loader");
+    const loaderStatus = document.getElementById("loader-status");
+    const loaderBar = document.getElementById("loader-bar");
+    const srStatus = document.getElementById("sr-status");
+
+    function announce(msg) {
+      srStatus.textContent = "";
+      requestAnimationFrame(() => { srStatus.textContent = msg; });
+    }
+
+    function syncRangeVars(slider) {
+      slider.style.setProperty("--attr-min", slider.min || "0");
+      slider.style.setProperty("--attr-max", slider.max || "100");
+      slider.style.setProperty("--control-value", slider.value);
+    }
+
+    async function loadDepotBundle() {
+      loaderBar.style.width = "32%";
+      const resp = await fetch("data/wdhm-depot-v12.bin.gz");
+      if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
+      const gzBytes = new Uint8Array(await resp.arrayBuffer());
+      loaderBar.style.width = "64%";
+      loaderStatus.textContent = "Decompressing 619,580 watertight CAD triangles...";
+
+      const ds = new DecompressionStream("gzip");
+      const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
+      const raw = new Uint8Array(await new Response(stream).arrayBuffer());
+      loaderBar.style.width = "88%";
+
+      const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+      const headerLen = view.getUint32(0, true);
+      const header = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + headerLen)));
+      const binStart = 4 + headerLen;
+
+      const geos = {};
+      for (const [key, m] of Object.entries(header.meshes)) {
+        const vSlice = raw.slice(binStart + m.v_offset, binStart + m.v_offset + m.v_floats * 4);
+        const iSlice = raw.slice(binStart + m.i_offset, binStart + m.i_offset + m.i_count * 4);
+        const indexed = new THREE.BufferGeometry();
+        indexed.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vSlice.buffer), 3));
+        indexed.setIndex(new THREE.BufferAttribute(new Uint32Array(iSlice.buffer), 1));
+        // Expand to non-indexed so computeVertexNormals() gives razor-sharp flat CAD facets on every brick & coping block!
+        const flatGeo = indexed.toNonIndexed();
+        flatGeo.computeVertexNormals();
+        indexed.dispose();
+        geos[key] = flatGeo;
+      }
+      loaderBar.style.width = "100%";
+      return { header, geos };
+    }
+
+    // ==================== STATE & THREE.JS SCENE OBJECTS ====================
+    const state = {
+      env: "day",            // "day" | "night"
+      lightsOn: false,       // Interior + Prairie porch pendant lamps
+      lightLevel: 1.0,       // 0.30 .. 2.20
+      roofFrac: 0.0,         // 0.0 (seated on shelf) .. 1.0 (lifted off)
+      targetRoofFrac: 0.0,
+      porchExtras: true,     // 5 optional square Prairie lamps + 8 micro-chains
+      finish: "ams4",        // "ams4" | "mono"
+      baseMode: "platform",  // "platform" | "p1s" | "none"
+      autoSpin: false,
+    };
+
+    let scene, camera, renderer, controls;
+    let hemiLight, sunMoonLight, fillLight, bounceLight;
+    let depotGroup, lidGroup, porchExtrasGroup, lampsGlowMeshes = [];
+    let interiorInsertGroup, interiorLightsGroup, interiorPointLights = [], porchPointLights = [], interiorBulbMeshes = [];
+    let platformBaseGroup, p1sBedGroup, starField;
+    let clickableLidMeshes = [];
+    let lidSeatedY = 0.4814;
+    let animRoof = null;
+    const ROOF_LIFT_MAX = 0.88; // +88 mm vertical lift + gentle set-aside offset for unobstructed interior view!
+
+    let mats = {};
+    let colorMeshes = [];
+
+    function createMaterials() {
+      mats = {
+        brick: new THREE.MeshStandardMaterial({ color: 0x8e2f26, roughness: 0.78, metalness: 0.03 }),
+        cream: new THREE.MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.62, metalness: 0.02 }),
+        charcoal: new THREE.MeshStandardMaterial({ color: 0x242629, roughness: 0.50, metalness: 0.38 }),
+        concrete: new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.84, metalness: 0.02 }),
+        lampGlass: new THREE.MeshStandardMaterial({
+          color: 0xf4ebd2,
+          emissive: 0xffb854,
+          emissiveIntensity: 0.0,
+          roughness: 0.38,
+          metalness: 0.0,
+        }),
+        chainIron: new THREE.MeshStandardMaterial({ color: 0x2a2e34, roughness: 0.42, metalness: 0.72 }),
+        monoGray: new THREE.MeshStandardMaterial({ color: 0xb7b3aa, roughness: 0.68, metalness: 0.05 }),
+      };
+    }
+
+    // Build authentic Marceline H-footprint interior museum floor, center waiting-room benches/counters & warm ceiling fixtures
+    function buildInteriorArchitectureAndLights() {
+      const FT_U = (304.8 / 160.0) * 0.01; // 0.01905 units/ft
+      // Exact asymmetric H-pavilion inner floor polygon (inset 3.1 mm = 0.031 units so zero exterior bleed!)
+      const IN = 0.031;
+      const X_END = 54.40 * FT_U - IN;
+      const X_STP = 32.80 * FT_U - IN;
+      const X_STP_OUT = 32.80 * FT_U + IN;
+      // Remember Three.js Z = -OpenSCAD_Y:
+      //   Trackside (-Y in SCAD) is +Z in Three.js! Street-Side (+Y in SCAD) is -Z in Three.js!
+      const Z_TR_NE  =  30.00 * FT_U - IN;
+      const Z_TR_CEN =  22.50 * FT_U - IN;
+      const Z_TR_SW  =  25.00 * FT_U - IN;
+      const Z_ST_PAV = -30.00 * FT_U + IN;
+      const Z_ST_CEN = -28.75 * FT_U + IN;
+
+      // Shape in (X, -Z) because rotation.x = -Math.PI/2 maps local (x, y, 0) -> world (x, 0, -y)!
+      // Let's build extruded flat BufferGeometry directly in world XZ at Y = 0.006!
+      const shape = new THREE.Shape([
+        new THREE.Vector2(-X_END,     -Z_TR_NE),
+        new THREE.Vector2(-X_STP_OUT, -Z_TR_NE),
+        new THREE.Vector2(-X_STP_OUT, -Z_TR_CEN),
+        new THREE.Vector2( X_STP_OUT, -Z_TR_CEN),
+        new THREE.Vector2( X_STP_OUT, -Z_TR_SW),
+        new THREE.Vector2( X_END,     -Z_TR_SW),
+        new THREE.Vector2( X_END,     -Z_ST_PAV),
+        new THREE.Vector2( X_STP,     -Z_ST_PAV),
+        new THREE.Vector2( X_STP,     -Z_ST_CEN),
+        new THREE.Vector2(-X_STP,     -Z_ST_CEN),
+        new THREE.Vector2(-X_STP,     -Z_ST_PAV),
+        new THREE.Vector2(-X_END,     -Z_ST_PAV),
+      ]);
+
+      interiorInsertGroup = new THREE.Group();
+
+      // Warm oak museum floor texture
+      const cvs = document.createElement("canvas");
+      cvs.width = 512; cvs.height = 512;
+      const ctx = cvs.getContext("2d");
+      ctx.fillStyle = "#6d482b";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 32; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(40,20,8,0.22)" : "rgba(255,210,150,0.10)";
+        ctx.fillRect(0, i * 16, 512, 14);
+        ctx.fillStyle = "rgba(28,14,5,0.45)";
+        ctx.fillRect(0, i * 16 + 14, 512, 2);
+      }
+      const floorTex = new THREE.CanvasTexture(cvs);
+      floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+      floorTex.repeat.set(3.5, 3.5);
+      floorTex.colorSpace = THREE.SRGBColorSpace;
+
+      const floorGeo = new THREE.ShapeGeometry(shape);
+      floorGeo.rotateX(-Math.PI / 2);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: floorTex,
+        roughness: 0.72,
+        metalness: 0.04,
+      });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.position.y = 0.011;
+      floorMesh.receiveShadow = true;
+      interiorInsertGroup.add(floorMesh);
+
+      // Subtle historic 1913 waiting-room oak benches & ticket counter visible when roof is lifted!
+      const oakMat = new THREE.MeshStandardMaterial({ color: 0x5c381e, roughness: 0.62 });
+      const counterTopMat = new THREE.MeshStandardMaterial({ color: 0xd8ccb4, roughness: 0.45 });
+      const wallPlasterMat = new THREE.MeshStandardMaterial({ color: 0xcab99a, roughness: 0.85 });
+
+      const addBox = (w, h, d, x, y, z, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        m.castShadow = false;
+        m.receiveShadow = true;
+        interiorInsertGroup.add(m);
+        return m;
+      };
+
+      // Waiting room back-to-back wooden passenger pews in SW & Central hall
+      for (const bx of [-0.36, -0.14, 0.14, 0.36, 0.68]) {
+        for (const bz of [-0.16, 0.14]) {
+          addBox(0.13, 0.022, 0.055, bx, 0.022, bz, oakMat);
+          addBox(0.13, 0.040, 0.010, bx, 0.038, bz, oakMat);
+        }
+      }
+      // Central ticket office partition & display islands (low enough to never block open windows!)
+      addBox(0.28, 0.055, 0.14, 0.0, 0.038, -0.02, oakMat);
+      addBox(0.29, 0.008, 0.15, 0.0, 0.068, -0.02, counterTopMat);
+      // Two low museum exhibit partition walls with warm plaster tone to bounce interior light richly!
+      addBox(0.018, 0.21, 0.44, -0.58, 0.115, -0.04, wallPlasterMat);
+      addBox(0.018, 0.21, 0.44,  0.58, 0.115, -0.02, wallPlasterMat);
+
+      // Second-floor perimeter mezzanine gallery walkways along NE & SW pavilions (at inter-floor spandrel Y = 0.265)
+      const mezMat = new THREE.MeshStandardMaterial({ color: 0x7c5536, roughness: 0.75 });
+      addBox(0.32, 0.012, 0.96, -0.82, 0.262, -0.01, mezMat);
+      addBox(0.32, 0.012, 0.88,  0.82, 0.262, -0.05, mezMat);
+      // Connecting rear mezzanine gallery bridge with open central atrium!
+      addBox(1.34, 0.012, 0.16,  0.00, 0.262, -0.40, mezMat);
+
+      scene.add(interiorInsertGroup);
+
+      // ==================== WARM 2700K INTERIOR & PORCH LIGHTING ====================
+      interiorLightsGroup = new THREE.Group();
+      const bulbGeo = new THREE.SphereGeometry(0.016, 12, 10);
+
+      // 8 Interior PointLights spanning Floor 1 and Floor 2 across NE Pavilion, Central Hall, and SW Pavilion
+      // so warm incandescent light pours evenly out of EVERY open window on all 4 facades!
+      const interiorZones = [
+        // [x, y, z, baseIntensity, distance]
+        [-0.80, 0.15,  0.02, 0.55, 1.45], // NE Beanery Floor 1
+        [-0.80, 0.39,  0.02, 0.62, 1.45], // NE Beanery Floor 2
+        [-0.30, 0.16, -0.04, 0.58, 1.50], // Central West/Left Floor 1
+        [-0.30, 0.38, -0.04, 0.62, 1.50], // Central West/Left Floor 2
+        [ 0.30, 0.16, -0.04, 0.58, 1.50], // Central East/Right Floor 1
+        [ 0.30, 0.38, -0.04, 0.62, 1.50], // Central East/Right Floor 2
+        [ 0.82, 0.15, -0.04, 0.55, 1.45], // SW Main Entrance Floor 1
+        [ 0.82, 0.39, -0.04, 0.62, 1.45], // SW Main Entrance Floor 2
+      ];
+
+      for (const [lx, ly, lz, inten, dist] of interiorZones) {
+        const pl = new THREE.PointLight(0xffb454, 0.0, dist, 1.35);
+        pl.position.set(lx, ly, lz);
+        pl.userData.baseIntensity = inten;
+        interiorLightsGroup.add(pl);
+        interiorPointLights.push(pl);
+
+        const bulbMat = new THREE.MeshStandardMaterial({
+          color: 0xffe6b3,
+          emissive: 0xffae42,
+          emissiveIntensity: 0.0,
+          roughness: 0.25,
+        });
+        const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+        bulb.position.set(lx, ly + 0.03, lz);
+        interiorLightsGroup.add(bulb);
+        interiorBulbMeshes.push(bulb);
+      }
+
+      scene.add(interiorLightsGroup);
+    }
+
+    // Build 5 optional Square Prairie Porch Pendant Lamps + 8 Hanging Micro-Chains
+    function buildPorchLampsAndChains(header, geos) {
+      porchExtrasGroup = new THREE.Group();
+      const lampYOff = header.lamp_height_units;
+
+      for (const [px, py, pz] of header.lamp_positions) {
+        const lg = new THREE.Group();
+        lg.position.set(px, py - lampYOff, pz);
+
+        const mFrame = new THREE.Mesh(geos.lamp_charcoal, mats.charcoal);
+        mFrame.castShadow = true;
+        lg.add(mFrame);
+
+        const mGlass = new THREE.Mesh(geos.lamp_cream, mats.lampGlass);
+        lg.add(mGlass);
+        lampsGlowMeshes.push(mGlass);
+        colorMeshes.push({ mesh: mFrame, amsMat: mats.charcoal });
+
+        // Dedicated warm porch pool light beneath each Prairie pendant lantern
+        const pl = new THREE.PointLight(0xffc266, 0.0, 0.68, 1.5);
+        pl.position.set(px, py - lampYOff - 0.015, pz);
+        pl.userData.baseIntensity = 0.24;
+        porchExtrasGroup.add(pl);
+        porchPointLights.push(pl);
+
+        porchExtrasGroup.add(lg);
+      }
+
+      // 8 Delicate Hanging Micro-Chains from wall-mount through-holes down to canopy roof sockets!
+      const linkGeo = new THREE.TorusGeometry(0.0052, 0.0017, 7, 12);
+      for (const ch of header.chains) {
+        const pTop = new THREE.Vector3(...ch.top);
+        const pBot = new THREE.Vector3(...ch.bot);
+        const dir = new THREE.Vector3().subVectors(pBot, pTop);
+        const len = dir.length();
+        const dirUnit = dir.clone().normalize();
+        const nLinks = Math.max(8, Math.round(len / 0.0082));
+
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirUnit);
+        for (let i = 0; i <= nLinks; i++) {
+          const t = i / nLinks;
+          const pos = new THREE.Vector3().lerpVectors(pTop, pBot, t);
+          const link = new THREE.Mesh(linkGeo, mats.chainIron);
+          link.position.copy(pos);
+          link.quaternion.copy(quat);
+          link.rotateY((i % 2) * (Math.PI / 2));
+          link.castShadow = true;
+          porchExtrasGroup.add(link);
+        }
+      }
+
+      scene.add(porchExtrasGroup);
+    }
+
+    // Build Marceline Brick Station Platform & AT&SF Mainline Track Base
+    function buildMarcelinePlatformAndTrack() {
+      platformBaseGroup = new THREE.Group();
+
+      // Procedural red-brown antique Marceline brick station apron texture
+      const cvs = document.createElement("canvas");
+      cvs.width = 512; cvs.height = 512;
+      const ctx = cvs.getContext("2d");
+      ctx.fillStyle = "#5b2922";
+      ctx.fillRect(0, 0, 512, 512);
+      const rows = 32, cols = 16;
+      const rh = 512 / rows, cw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const shade = ((r * 19 + c * 37) % 24) - 12;
+          ctx.fillStyle = `rgb(${112 + shade}, ${50 + Math.round(shade * 0.5)}, ${42 + Math.round(shade * 0.4)})`;
+          ctx.fillRect(c * cw + off + 1, r * rh + 1, cw - 2, rh - 2);
+        }
+      }
+      const brickTex = new THREE.CanvasTexture(cvs);
+      brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping;
+      brickTex.repeat.set(14, 9);
+      brickTex.colorSpace = THREE.SRGBColorSpace;
+      brickTex.anisotropy = 8;
+
+      const platMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.88, metalness: 0.02 });
+      const curbMat = new THREE.MeshStandardMaterial({ color: 0x9b9589, roughness: 0.82 });
+      const ballastMat = new THREE.MeshStandardMaterial({ color: 0x3b3834, roughness: 0.96 });
+      const tieMat = new THREE.MeshStandardMaterial({ color: 0x4b3624, roughness: 0.88 });
+      const railMat = new THREE.MeshStandardMaterial({ color: 0xc9d0d8, roughness: 0.28, metalness: 0.86 });
+
+      // Main brick platform apron (Y = -0.022 .. 0.000)
+      const plat = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.022, 2.05), platMat);
+      plat.position.set(0.04, -0.011, 0.14);
+      plat.receiveShadow = true;
+      platformBaseGroup.add(plat);
+
+      // Concrete platform curb edging along Trackside (+Z = +0.76)
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(3.57, 0.026, 0.035), curbMat);
+      curb.position.set(0.04, -0.011, 0.765);
+      curb.receiveShadow = true;
+      platformBaseGroup.add(curb);
+
+      // AT&SF Mainline Ballast Roadbed + Wooden Ties + Steel Rails in front of Trackside platform (+Z = +0.96)
+      const trackZ = 0.96;
+      const trackLen = 3.55;
+      const ballast = new THREE.Mesh(new THREE.BoxGeometry(trackLen, 0.018, 0.36), ballastMat);
+      ballast.position.set(0.04, -0.024, trackZ);
+      ballast.receiveShadow = true;
+      platformBaseGroup.add(ballast);
+
+      // N-scale 9 mm gauge -> 0.090 units in our 1 unit = 100 mm scene!
+      const gauge = 0.090;
+      const tiePitch = 0.036;
+      const nTies = Math.floor(trackLen / tiePitch);
+      const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(0.016, 0.009, 0.175), tieMat, nTies);
+      ties.receiveShadow = true;
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < nTies; i++) {
+        dummy.position.set(0.04 - trackLen / 2 + (i + 0.5) * tiePitch, -0.013, trackZ);
+        dummy.updateMatrix();
+        ties.setMatrixAt(i, dummy.matrix);
+      }
+      platformBaseGroup.add(ties);
+
+      for (const sz of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(trackLen, 0.011, 0.006), railMat);
+        rail.position.set(0.04, -0.004, trackZ + sz * (gauge * 0.5));
+        rail.receiveShadow = true;
+        platformBaseGroup.add(rail);
+      }
+
+      scene.add(platformBaseGroup);
+    }
+
+    // Build Exact 256 x 256 mm Bambu Lab P1S Textured PEI Build Plate Reference
+    function buildP1SBed() {
+      p1sBedGroup = new THREE.Group();
+      const bedSize = 2.56; // 256 mm = 2.56 units
+
+      const cvs = document.createElement("canvas");
+      cvs.width = 512; cvs.height = 512;
+      const ctx = cvs.getContext("2d");
+      ctx.fillStyle = "#22252b";
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 16 mm grid lines (16 divisions across 256 mm)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i <= 16; i++) {
+        const p = (i / 16) * 512;
+        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(512, p); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(240, 180, 76, 0.55)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(3, 3, 506, 506);
+
+      // Front-left [0..18] x [0..28] mm AMS filament cutter exclusion zone
+      const cutW = (18 / 256) * 512;
+      const cutH = (28 / 256) * 512;
+      ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
+      ctx.fillRect(3, 512 - cutH - 3, cutW, cutH);
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.8)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 512 - cutH - 3, cutW, cutH);
+
+      ctx.fillStyle = "rgba(240, 180, 76, 0.82)";
+      ctx.font = "bold 18px system-ui, sans-serif";
+      ctx.fillText("BAMBU LAB P1S - 256 x 256 mm PEI", 92, 496);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(bedSize, 0.012, bedSize),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.22 })
+      );
+      plate.position.set(0.03, -0.006, 0.0);
+      plate.receiveShadow = true;
+      p1sBedGroup.add(plate);
+      p1sBedGroup.visible = false;
+      scene.add(p1sBedGroup);
+    }
+
+    function buildNightStars() {
+      const n = 360;
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.44 + 0.06;
+        const r = 24 + Math.random() * 10;
+        pos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = r * Math.cos(phi);
+        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      starField = new THREE.Points(
+        g,
+        new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.09, transparent: true, opacity: 0.75 })
+      );
+      starField.visible = false;
+      scene.add(starField);
+    }
+
+    function buildDepotMeshes(header, geos) {
+      lidSeatedY = header.lid_seated_y;
+
+      depotGroup = new THREE.Group();
+      const shellParts = [
+        ["depot_brick",    mats.brick],
+        ["depot_cream",    mats.cream],
+        ["depot_charcoal", mats.charcoal],
+        ["depot_concrete", mats.concrete],
+      ];
+      for (const [key, mat] of shellParts) {
+        const m = new THREE.Mesh(geos[key], mat);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        depotGroup.add(m);
+        colorMeshes.push({ mesh: m, amsMat: mat });
+      }
+      scene.add(depotGroup);
+
+      // Removable Light-Gray Roof Lid + Textured Red-Brick Chimney Grab Handle
+      lidGroup = new THREE.Group();
+      lidGroup.position.y = lidSeatedY;
+      const lidParts = [
+        ["lid_gray",     mats.concrete],
+        ["lid_brick",    mats.brick],
+        ["lid_cream",    mats.cream],
+        ["lid_charcoal", mats.charcoal],
+      ];
+      for (const [key, mat] of lidParts) {
+        const m = new THREE.Mesh(geos[key], mat);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.userData.isRoofLid = true;
+        lidGroup.add(m);
+        clickableLidMeshes.push(m);
+        colorMeshes.push({ mesh: m, amsMat: mat });
+      }
+      scene.add(lidGroup);
+    }
+
+    // ==================== APPLY UI & LIGHTING STATES ====================
+    function animateRoofTo(targetFrac, durationMs = 560) {
+      state.targetRoofFrac = targetFrac;
+      animRoof = {
+        start: performance.now(),
+        dur: durationMs,
+        f0: state.roofFrac,
+        f1: targetFrac,
+      };
+    }
+
+    function applyRoofPosition() {
+      if (!lidGroup) return;
+      const f = state.roofFrac;
+      // Lift straight up off the 45-deg shelf first (0..40% clears all parapets & finials!), then gently glide back (-Z) so you can look straight down inside unobstructed!
+      const slideBack = Math.max(0, (f - 0.40) / 0.60) * 0.52;
+      lidGroup.position.set(0, lidSeatedY + f * ROOF_LIFT_MAX, -slideBack);
+
+      const pct = Math.round(f * 100);
+      const mm = Math.round(f * 88);
+      const roofSlider = document.getElementById("roof-slider");
+      const roofVal = document.getElementById("roof-val");
+      const quickRoofBtn = document.getElementById("quick-roof-btn");
+      const seatBtn = document.getElementById("roof-seat-btn");
+      const liftBtn = document.getElementById("roof-lift-btn");
+
+      roofSlider.value = String(pct);
+      syncRangeVars(roofSlider);
+
+      if (pct <= 1) {
+        roofVal.textContent = "Seated on Shelf";
+        roofSlider.setAttribute("aria-valuetext", "Seated on internal 45-degree shelf");
+      } else if (pct >= 99) {
+        roofVal.textContent = "Raised Off (+88 mm)";
+        roofSlider.setAttribute("aria-valuetext", "Roof fully raised off building");
+      } else {
+        roofVal.textContent = `Lifted +${mm} mm (${pct}%)`;
+        roofSlider.setAttribute("aria-valuetext", `Roof lifted ${mm} millimeters`);
+      }
+
+      const isUp = f > 0.15;
+      quickRoofBtn.setAttribute("aria-pressed", String(isUp));
+      quickRoofBtn.textContent = isUp ? "Seat Roof Lid" : "Lift Roof Off";
+      seatBtn.setAttribute("aria-pressed", String(pct <= 2));
+      liftBtn.setAttribute("aria-pressed", String(pct >= 98));
+    }
+
+    function applyEnvironmentAndLights() {
+      const isNight = state.env === "night";
+      document.body.dataset.env = state.env;
+
+      document.querySelectorAll("[data-env-btn]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.envBtn === state.env));
+      });
+
+      if (starField) starField.visible = isNight;
+
+      if (isNight) {
+        // Cool silvery moonlit Marceline night atmosphere (keeps brickwork & white trim legible even when interior lights are toggled OFF!)
+        hemiLight.color.setHex(0x6384c2);
+        hemiLight.groundColor.setHex(0x141b29);
+        hemiLight.intensity = 0.56;
+
+        sunMoonLight.color.setHex(0xa8c7ff);
+        sunMoonLight.intensity = 0.78;
+        sunMoonLight.position.set(3.8, 5.4, 4.2);
+
+        fillLight.color.setHex(0x5d7ec9);
+        fillLight.intensity = 0.40;
+
+        bounceLight.intensity = 0.16;
+        renderer.toneMappingExposure = 1.08;
+      } else {
+        // Crisp Missouri sunny daylight
+        hemiLight.color.setHex(0xfff6e8);
+        hemiLight.groundColor.setHex(0x333c4a);
+        hemiLight.intensity = 1.15;
+
+        sunMoonLight.color.setHex(0xfff2dc);
+        sunMoonLight.intensity = 2.25;
+        sunMoonLight.position.set(4.2, 6.4, 4.8);
+
+        fillLight.color.setHex(0xaad4ff);
+        fillLight.intensity = 0.85;
+
+        bounceLight.intensity = 0.45;
+        renderer.toneMappingExposure = 1.12;
+      }
+
+      // Interior + Prairie porch lighting
+      const mult = state.lightsOn ? state.lightLevel * (isNight ? 1.35 : 1.05) : 0.0;
+      for (const pl of interiorPointLights) {
+        pl.intensity = pl.userData.baseIntensity * mult;
+      }
+      for (const bulb of interiorBulbMeshes) {
+        bulb.material.emissiveIntensity = state.lightsOn ? (1.8 * state.lightLevel) : 0.0;
+        bulb.visible = state.lightsOn || state.roofFrac > 0.05;
+      }
+
+      const porchMult = (state.lightsOn && state.porchExtras) ? state.lightLevel * (isNight ? 1.35 : 0.95) : 0.0;
+      for (const pl of porchPointLights) {
+        pl.intensity = pl.userData.baseIntensity * porchMult;
+      }
+      if (mats.lampGlass) {
+        mats.lampGlass.emissiveIntensity = (state.lightsOn && state.porchExtras)
+          ? (isNight ? 2.2 * state.lightLevel : 1.2 * state.lightLevel)
+          : 0.0;
+      }
+
+      const qLights = document.getElementById("quick-lights-btn");
+      const sLights = document.getElementById("interior-lights-toggle");
+      qLights.setAttribute("aria-pressed", String(state.lightsOn));
+      qLights.textContent = state.lightsOn ? "Interior Lights: ON" : "Interior Lights: OFF";
+      sLights.setAttribute("aria-pressed", String(state.lightsOn));
+      sLights.textContent = state.lightsOn ? "Interior & Porch Lights: ON" : "Interior & Porch Lights: OFF";
+    }
+
+    function applyDetailsAndBase() {
+      if (porchExtrasGroup) porchExtrasGroup.visible = state.porchExtras;
+      const peBtn = document.getElementById("porch-extras-toggle");
+      peBtn.setAttribute("aria-pressed", String(state.porchExtras));
+      peBtn.textContent = state.porchExtras
+        ? "Prairie Porch Lamps & Chains: ON"
+        : "Prairie Porch Lamps & Chains: OFF";
+
+      const isMono = state.finish === "mono";
+      for (const item of colorMeshes) {
+        item.mesh.material = isMono ? mats.monoGray : item.amsMat;
+      }
+      document.querySelectorAll("[data-finish]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.finish === state.finish));
+      });
+
+      const bm = state.baseMode;
+      if (platformBaseGroup) platformBaseGroup.visible = (bm === "platform");
+      if (p1sBedGroup) p1sBedGroup.visible = (bm === "p1s");
+      if (interiorInsertGroup) interiorInsertGroup.visible = (bm !== "none");
+
+      controls.minPolarAngle = bm === "none" ? 0.02 : 0.06;
+      controls.maxPolarAngle = bm === "none" ? Math.PI - 0.02 : Math.PI * 0.495;
+
+      document.querySelectorAll("[data-base]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.base === bm));
+      });
+      const hints = {
+        platform: "Marceline brick station platform & AT&SF mainline track. Switch to 360 Off to inspect the hollow underside.",
+        p1s: "Exact 256 x 256 mm Bambu Lab P1S Textured PEI plate showing N-scale 223.2 x 116.2 mm footprint & front-left AMS cutter zone.",
+        none: "360 Off: Full spherical orbit unlocked underneath the open-bottom hollow foundation flange and internal 45-degree roof shelf.",
+      };
+      document.getElementById("base-hint").textContent = hints[bm];
+      applyEnvironmentAndLights();
+    }
+
+    // ==================== CAMERA PRESETS ====================
+    let animCam = null;
+    function flyCamera(pos, target, durationMs = 680) {
+      animCam = {
+        start: performance.now(),
+        dur: durationMs,
+        p0: camera.position.clone(),
+        p1: new THREE.Vector3(...pos),
+        t0: controls.target.clone(),
+        t1: new THREE.Vector3(...target),
+      };
+    }
+
+    function setCameraPreset(name) {
+      const presets = {
+        hero:   [[ 1.85, 0.96,  2.15], [ 0.04, 0.30,  0.04]],
+        sw:     [[ 2.38, 0.62,  0.62], [ 0.95, 0.31, -0.02]],
+        street: [[-0.45, 0.78, -2.35], [ 0.00, 0.30, -0.15]],
+        ne:     [[-2.42, 0.68,  0.58], [-0.95, 0.31,  0.00]],
+        inside: [[ 0.58, 1.58,  1.18], [ 0.00, 0.20,  0.00]],
+        finial: [[ 1.56, 0.88,  1.08], [ 0.92, 0.56,  0.34]],
+        porch:  [[ 0.74, 0.29,  1.12], [-0.12, 0.26,  0.46]],
+      };
+      if (name === "inside" && state.targetRoofFrac < 0.85) {
+        animateRoofTo(1.0);
+        announce("Lifting roof lid off to view interior");
+      }
+      if (presets[name]) flyCamera(presets[name][0], presets[name][1]);
+    }
+
+    // ==================== INITIALIZE SCENE ====================
+    function initScene(bundle) {
+      createMaterials();
+
+      const wrap = document.getElementById("canvas-wrap");
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.03, 90);
+      camera.position.set(1.85, 0.96, 2.15);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      wrap.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 0.32;
+      controls.maxDistance = 12.0;
+      controls.target.set(0.04, 0.30, 0.04);
+
+      hemiLight = new THREE.HemisphereLight(0xfff6e8, 0x333c4a, 1.15);
+      scene.add(hemiLight);
+
+      sunMoonLight = new THREE.DirectionalLight(0xfff2dc, 2.25);
+      sunMoonLight.position.set(4.2, 6.4, 4.8);
+      sunMoonLight.castShadow = true;
+      sunMoonLight.shadow.mapSize.set(2048, 2048);
+      sunMoonLight.shadow.camera.near = 1.0;
+      sunMoonLight.shadow.camera.far = 18.0;
+      sunMoonLight.shadow.camera.left = -2.4;
+      sunMoonLight.shadow.camera.right = 2.4;
+      sunMoonLight.shadow.camera.top = 2.0;
+      sunMoonLight.shadow.camera.bottom = -2.0;
+      sunMoonLight.shadow.bias = -0.00035;
+      scene.add(sunMoonLight);
+
+      fillLight = new THREE.DirectionalLight(0xaad4ff, 0.85);
+      fillLight.position.set(-4.5, 3.0, -4.0);
+      scene.add(fillLight);
+
+      bounceLight = new THREE.DirectionalLight(0xffd7a0, 0.45);
+      bounceLight.position.set(0.0, -3.5, 2.0);
+      scene.add(bounceLight);
+
+      buildNightStars();
+      buildMarcelinePlatformAndTrack();
+      buildP1SBed();
+      buildInteriorArchitectureAndLights();
+      buildDepotMeshes(bundle.header, bundle.geos);
+      buildPorchLampsAndChains(bundle.header, bundle.geos);
+
+      applyRoofPosition();
+      applyDetailsAndBase();
+
+      // Raycaster for clicking directly on the chimney grab handle / roof lid in 3D!
+      const raycaster = new THREE.Raycaster();
+      const pointerNdc = new THREE.Vector2();
+      let downPos = null;
+
+      function hitRoofLid(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(clickableLidMeshes, false);
+        return hits.length > 0 ? hits[0].object : null;
+      }
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        if (e.button === 0) downPos = { x: e.clientX, y: e.clientY };
+      });
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (downPos) return;
+        renderer.domElement.style.cursor = hitRoofLid(e.clientX, e.clientY) ? "pointer" : "grab";
+      });
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (!downPos || e.button !== 0) return;
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        downPos = null;
+        if (dist < 6 && hitRoofLid(e.clientX, e.clientY)) {
+          animateRoofTo(state.roofFrac > 0.25 ? 0.0 : 1.0);
+          announce(state.targetRoofFrac > 0.5 ? "Lifting roof lid off via chimney handle" : "Seating roof lid onto internal shelf");
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (animCam) {
+          const t = Math.min(1, (now - animCam.start) / animCam.dur);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          camera.position.lerpVectors(animCam.p0, animCam.p1, ease);
+          controls.target.lerpVectors(animCam.t0, animCam.t1, ease);
+          if (t >= 1) animCam = null;
+        }
+        if (animRoof) {
+          const tr = Math.min(1, (now - animRoof.start) / animRoof.dur);
+          const easeR = tr < 0.5 ? 2 * tr * tr : 1 - Math.pow(-2 * tr + 2, 2) / 2;
+          state.roofFrac = animRoof.f0 + (animRoof.f1 - animRoof.f0) * easeR;
+          if (tr >= 1) {
+            state.roofFrac = animRoof.f1;
+            animRoof = null;
+          }
+          applyRoofPosition();
+          for (const bulb of interiorBulbMeshes) {
+            bulb.visible = state.lightsOn || state.roofFrac > 0.05;
+          }
+        }
+        controls.autoRotate = state.autoSpin;
+        controls.autoRotateSpeed = 1.1;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ==================== WIRE UI CONTROLS ====================
+    function wireControls() {
+      const roofSlider = document.getElementById("roof-slider");
+      const lightSlider = document.getElementById("light-level-slider");
+      syncRangeVars(roofSlider);
+      syncRangeVars(lightSlider);
+
+      roofSlider.addEventListener("input", () => {
+        animRoof = null;
+        state.roofFrac = Number(roofSlider.value) / 100;
+        state.targetRoofFrac = state.roofFrac;
+        applyRoofPosition();
+      });
+
+      document.getElementById("quick-roof-btn").addEventListener("click", () => {
+        animateRoofTo(state.targetRoofFrac > 0.15 ? 0.0 : 1.0);
+        announce(state.targetRoofFrac > 0.5 ? "Raising roof lid off" : "Lowering roof lid onto shelf");
+      });
+      document.getElementById("roof-seat-btn").addEventListener("click", () => {
+        animateRoofTo(0.0);
+        announce("Lowering roof lid onto internal shelf");
+      });
+      document.getElementById("roof-lift-btn").addEventListener("click", () => {
+        animateRoofTo(1.0);
+        announce("Raising roof lid off building");
+      });
+
+      // Day / Night buttons
+      document.querySelectorAll("[data-env-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextEnv = btn.dataset.envBtn;
+          if (nextEnv === state.env) return;
+          state.env = nextEnv;
+          // Auto-turn interior lights on when entering Night Mode so the depot windows glow right away!
+          if (nextEnv === "night" && !state.lightsOn) {
+            state.lightsOn = true;
+          }
+          applyEnvironmentAndLights();
+          announce(nextEnv === "night" ? "Switched to Night Mode" : "Switched to Day Mode");
+        });
+      });
+
+      // Independent Interior & Porch Lights Toggle (works in both Day and Night modes!)
+      const toggleLights = () => {
+        state.lightsOn = !state.lightsOn;
+        applyEnvironmentAndLights();
+        announce(state.lightsOn ? "Interior and porch lights turned on" : "Interior and porch lights turned off");
+      };
+      document.getElementById("quick-lights-btn").addEventListener("click", toggleLights);
+      document.getElementById("interior-lights-toggle").addEventListener("click", toggleLights);
+
+      lightSlider.addEventListener("input", () => {
+        const pct = Number(lightSlider.value);
+        state.lightLevel = pct / 100;
+        document.getElementById("light-level-val").textContent = `${pct}%`;
+        lightSlider.setAttribute("aria-valuetext", `${pct} percent interior light brightness`);
+        syncRangeVars(lightSlider);
+        if (!state.lightsOn && pct > 35) {
+          state.lightsOn = true;
+        }
+        applyEnvironmentAndLights();
+      });
+
+      document.getElementById("porch-extras-toggle").addEventListener("click", () => {
+        state.porchExtras = !state.porchExtras;
+        applyDetailsAndBase();
+        announce(state.porchExtras ? "Prairie porch lamps and micro-chains shown" : "Prairie porch lamps and micro-chains hidden");
+      });
+
+      document.querySelectorAll("[data-finish]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.finish = btn.dataset.finish;
+          applyDetailsAndBase();
+          announce(state.finish === "mono" ? "Single-color print preview" : "4-color AMS print preview");
+        });
+      });
+
+      document.querySelectorAll("[data-base]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.baseMode = btn.dataset.base;
+          applyDetailsAndBase();
+        });
+      });
+
+      const spinBtn = document.getElementById("spin-toggle");
+      spinBtn.addEventListener("click", () => {
+        state.autoSpin = !state.autoSpin;
+        spinBtn.setAttribute("aria-pressed", String(state.autoSpin));
+        spinBtn.textContent = state.autoSpin ? "Auto-Spin Turntable: ON" : "Auto-Spin Turntable: OFF";
+      });
+
+      document.querySelectorAll("[data-cam]").forEach((btn) => {
+        btn.addEventListener("click", () => setCameraPreset(btn.dataset.cam));
+      });
+
+      const panel = document.getElementById("control-panel");
+      const panelBtn = document.getElementById("toggle-panel-btn");
+      panelBtn.addEventListener("click", () => {
+        const collapsed = panel.classList.toggle("collapsed");
+        panelBtn.setAttribute("aria-expanded", String(!collapsed));
+      });
+
+      const helpDialog = document.getElementById("help-dialog");
+      document.getElementById("help-btn").addEventListener("click", () => helpDialog.showModal());
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, d) => {
+          const r = d.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let downOut = false;
+        helpDialog.addEventListener("pointerdown", (e) => { downOut = outside(e, helpDialog); });
+        helpDialog.addEventListener("pointerup", (e) => { if (downOut && outside(e, helpDialog)) helpDialog.close(); });
+      }
+    }
+
+    (async function boot() {
+      try {
+        wireControls();
+        const bundle = await loadDepotBundle();
+        initScene(bundle);
+        loaderEl.hidden = true;
+        announce("3D Old Santa Fe Depot loaded and ready.");
+      } catch (err) {
+        loaderStatus.textContent = `Error loading 3D model: ${err.message || err}`;
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
