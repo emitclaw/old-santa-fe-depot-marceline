@@ -602,7 +602,7 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v14.bin.gz");
+      const resp = await fetch("data/wdhm-depot-v15.bin.gz");
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
