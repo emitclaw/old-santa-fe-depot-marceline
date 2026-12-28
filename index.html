@@ -16,6 +16,7 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="color-scheme" content="dark">
   <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - Interactive 3D Model</title>
   <style>
@@ -424,7 +425,7 @@
       <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
       <h1>1913 AT&amp;SF Old Santa Fe Depot</h1>
       <p id="loader-status" class="loader-sub">
-        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (619,580 triangles)...
+        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v16)...
       </p>
       <div class="progress-wrap" aria-hidden="true">
         <div id="loader-bar" class="progress-bar"></div>
@@ -442,7 +443,7 @@
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
           <h1>1913 Old Santa Fe Depot - Marceline, MO</h1>
-          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model</span>
+          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v16)</span>
         </div>
       </div>
 
@@ -546,8 +547,8 @@
       </aside>
 
       <div id="info-pill" class="info-pill" aria-live="polite">
-        <strong>1913 AT&amp;SF Old Santa Fe Depot (1:160 / 16" / 24")</strong>
-        Exact watertight CAD mesh: running-bond brickwork, open see-through window frames, 12 vertical-filled 45-deg diamonds, hollow-arch Prairie corner finials, through-wall chain mounts, and removable chimney-handle roof lid.
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (v16 - 1:160 / 16" / 24")</strong>
+        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open see-through window frames with undivided transoms, unsplit L-mitered Prairie corner vaults, zero-gap roofline coping, 3 Trackside + 4 SW porch chains, and removable chimney-handle roof lid.
       </div>
     </div>
 
@@ -602,11 +603,11 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v15.bin.gz");
+      const resp = await fetch("data/wdhm-depot-v16.bin.gz", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
-      loaderStatus.textContent = "Decompressing 619,580 watertight CAD triangles...";
+      loaderStatus.textContent = "Decompressing watertight v16 CAD triangles...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
@@ -1227,6 +1228,7 @@
         t1: new THREE.Vector3(...target),
       };
     }
+    window.__flyCamera = flyCamera;
 
     function setCameraPreset(name) {
       const presets = {
