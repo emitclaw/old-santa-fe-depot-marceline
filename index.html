@@ -197,8 +197,18 @@
       box-shadow: 0 0 0 3px rgba(240, 180, 76, 0.38);
       flex: none;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; }
+    .brand h1 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
     .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .brand .ver-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #14171f;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 1px 7px;
+      line-height: 1.4;
+    }
 
     .quick-bar {
       display: flex;
@@ -425,7 +435,7 @@
       <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
       <h1>1913 AT&amp;SF Old Santa Fe Depot</h1>
       <p id="loader-status" class="loader-sub">
-        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v18)...
+        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v19)...
       </p>
       <div class="progress-wrap" aria-hidden="true">
         <div id="loader-bar" class="progress-bar"></div>
@@ -442,8 +452,8 @@
       <div class="brand">
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
-          <h1>1913 Old Santa Fe Depot - Marceline, MO</h1>
-          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v18)</span>
+          <h1>1913 Old Santa Fe Depot - Marceline, MO <span class="ver-pill">v19</span></h1>
+          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v19)</span>
         </div>
       </div>
 
@@ -547,8 +557,8 @@
       </aside>
 
       <div id="info-pill" class="info-pill" aria-live="polite">
-        <strong>1913 AT&amp;SF Old Santa Fe Depot (v18 - 1:160 / 16" / 24")</strong>
-        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open window frames, true square-block Prairie corner cornice with stepped square terrace &amp; touching L-mitered barrel vaults, uniform zero-gap roofline coping, 3 Trackside + 4 SW porch chains, and removable roof lid.
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (v19 - 1:160 / 16" / 24")</strong>
+        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open window frames, 4-over-3 half-block stacked pavilion roofline coping, multi-plane square corner block + 2 upper blocks, 3 Trackside + 4 SW porch chains, and removable roof lid.
       </div>
     </div>
 
@@ -603,11 +613,11 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v18.bin.gz", { cache: "no-cache" });
+      const resp = await fetch("data/wdhm-depot-v19.bin.gz", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
-      loaderStatus.textContent = "Decompressing watertight v18 CAD triangles...";
+      loaderStatus.textContent = "Decompressing watertight v19 CAD triangles...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
