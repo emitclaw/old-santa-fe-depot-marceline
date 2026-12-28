@@ -425,7 +425,7 @@
       <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
       <h1>1913 AT&amp;SF Old Santa Fe Depot</h1>
       <p id="loader-status" class="loader-sub">
-        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v16)...
+        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v17)...
       </p>
       <div class="progress-wrap" aria-hidden="true">
         <div id="loader-bar" class="progress-bar"></div>
@@ -443,7 +443,7 @@
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
           <h1>1913 Old Santa Fe Depot - Marceline, MO</h1>
-          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v16)</span>
+          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v17)</span>
         </div>
       </div>
 
@@ -547,8 +547,8 @@
       </aside>
 
       <div id="info-pill" class="info-pill" aria-live="polite">
-        <strong>1913 AT&amp;SF Old Santa Fe Depot (v16 - 1:160 / 16" / 24")</strong>
-        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open see-through window frames with undivided transoms, unsplit L-mitered Prairie corner vaults, zero-gap roofline coping, 3 Trackside + 4 SW porch chains, and removable chimney-handle roof lid.
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (v17 - 1:160 / 16" / 24")</strong>
+        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open window frames, true square-block Prairie corner cornice with stepped square terrace &amp; touching L-mitered barrel vaults, uniform zero-gap roofline coping, 3 Trackside + 4 SW porch chains, and removable roof lid.
       </div>
     </div>
 
@@ -603,11 +603,11 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v16.bin.gz", { cache: "no-cache" });
+      const resp = await fetch("data/wdhm-depot-v17.bin.gz", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
-      loaderStatus.textContent = "Decompressing watertight v16 CAD triangles...";
+      loaderStatus.textContent = "Decompressing watertight v17 CAD triangles...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
