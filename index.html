@@ -18,7 +18,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="color-scheme" content="dark">
-  <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - HO 3-Color P1S Kit &amp; Interactive 3D Model (v22)</title>
+  <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - HO 3-Color P1S Kit &amp; Interactive 3D Model (v23)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -466,7 +466,7 @@
       <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
       <h1>1913 AT&amp;SF Old Santa Fe Depot (HO 1:87.1)</h1>
       <p id="loader-status" class="loader-sub">
-        Loading v22 HO-scale 3-color (Red / White / Black) inside-mount window-brim kit geometry...
+        Loading v23 HO-scale 3-color (Red / White / Black) inside-mount window-brim kit geometry...
       </p>
       <div class="progress-wrap" aria-hidden="true">
         <div id="loader-bar" class="progress-bar"></div>
@@ -483,7 +483,7 @@
       <div class="brand">
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
-          <h1>1913 Old Santa Fe Depot - Marceline, MO <span class="ver-pill">v22</span></h1>
+          <h1>1913 Old Santa Fe Depot - Marceline, MO <span class="ver-pill">v23</span></h1>
           <span class="sub">HO Scale (1:87.1 - 15.0" Brick / 16.1" Overall) - Inside-Mount Glue-Brim Window Kit (P1S)</span>
         </div>
       </div>
@@ -627,8 +627,8 @@
       </aside>
 
       <div id="info-pill" class="info-pill" aria-live="polite">
-        <strong>1913 AT&amp;SF Old Santa Fe Depot (v22 - HO 1:87.1 3-Color Kit)</strong>
-        8 pure single-color Bambu Lab P1S plates with 29 self-squaring INSIDE-MOUNTED window &amp; door gang strips (0.88 mm interior glue-stop brims + craft-paint clearances), seamless low-profile 7-tile MARCELINE stone plaques over unbroken brick, authentic inlaid 45-deg diamonds, 4-over-3 coping, and keystone-pinned removable roof lid.
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (v23 - HO 1:87.1 3-Color Kit)</strong>
+        8 pure single-color Bambu Lab P1S plates with 29 self-squaring INSIDE-MOUNTED window &amp; door gang strips (0.88 mm interior glue-stop brims + craft-paint clearances), seamless 7-tile MARCELINE stone plaques, photo-calibrated inlaid 45-deg diamonds, zero-gap 4-over-3 &amp; gable coping, and keystone-pinned removable roof lid.
       </div>
     </div>
 
@@ -650,7 +650,7 @@
   <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
 
   <dialog id="help-dialog" aria-labelledby="help-title" closedby="any">
-    <h1 id="help-title">How to Explore the HO-Scale 3-Color Depot Kit (v22)</h1>
+    <h1 id="help-title">How to Explore the HO-Scale 3-Color Depot Kit (v23)</h1>
     <ul>
       <li><strong>Inside-Mount Window &amp; Door Gangs (v21):</strong> All 90 windows and 5 doors are ganged into 29 multi-opening strips with continuous 0.88 mm interior glue-stop brims and generous white-craft-paint clearances. Drag <strong>Explode 3-Color Kit</strong> to see the window gangs pull <em>inward</em> inside the brick walls while exterior sills, canopies, 4-over-3 coping, and roof halves separate along their assembly axes.</li>
       <li><strong>Raise &amp; Lower the Roof:</strong> Drag <strong>Raise Roof Lid</strong> or click directly on the <strong>central brick chimney grab handle</strong> in 3D to lift the removable Black roof off its internal 45-degree shelf.</li>
@@ -711,11 +711,11 @@
 
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v22.bin.gz", { cache: "no-cache" });
-      if (!resp.ok) throw new Error(`Failed to fetch v22 CAD bundle (HTTP ${resp.status})`);
+      const resp = await fetch("data/wdhm-depot-v23.bin.gz", { cache: "no-cache" });
+      if (!resp.ok) throw new Error(`Failed to fetch v23 CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
-      loaderStatus.textContent = "Decompressing watertight v22 HO 3-color kit triangles...";
+      loaderStatus.textContent = "Decompressing watertight v23 HO 3-color kit triangles...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
