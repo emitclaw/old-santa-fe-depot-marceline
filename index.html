@@ -18,7 +18,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="color-scheme" content="dark">
-  <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - Interactive 3D Model</title>
+  <title>1913 Old Santa Fe Depot (Walt Disney Hometown Museum) - HO 3-Color P1S Kit &amp; Interactive 3D Model (v20)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -51,7 +51,9 @@
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
-      transition: background 0.35s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html, body { transition: background 0.35s ease; }
     }
     body[data-env="night"] {
       background: radial-gradient(circle at 50% 28%, var(--bg-night-1), var(--bg-night-2) 78%);
@@ -64,12 +66,13 @@
     }
     button, a.btn-link {
       font: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text);
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 11px;
+      padding: 6px 10px;
+      min-inline-size: 28px;
       min-block-size: var(--target-size);
       cursor: pointer;
       display: inline-flex;
@@ -79,13 +82,16 @@
       text-decoration: none;
       white-space: nowrap;
     }
-    button:hover, a.btn-link:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.30);
+    @media (hover: hover) {
+      button:hover, a.btn-link:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.30);
+      }
     }
-    button[aria-pressed="true"], button.active {
-      background: rgba(240, 180, 76, 0.22);
+    button[aria-pressed="true"] {
+      background: rgba(240, 180, 76, 0.24);
       border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(255, 209, 122, 0.35);
       color: var(--accent-strong);
       font-weight: 600;
     }
@@ -95,7 +101,24 @@
       color: #14171f;
       font-weight: 700;
     }
-    button.primary:hover { background: var(--accent-strong); }
+    @media (hover: hover) {
+      button.primary:hover { background: var(--accent-strong); }
+    }
+    @media (forced-colors: active) {
+      button[aria-pressed="true"] {
+        outline: 2px solid Highlight;
+        color: ButtonText;
+      }
+    }
+
+    .swatch-dot {
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      flex: none;
+      forced-color-adjust: none;
+    }
 
     /* ==================== LOADING OVERLAY ==================== */
     #loader {
@@ -107,11 +130,10 @@
       padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(36, 48, 68, 0.94), rgba(10, 14, 22, 0.98) 76%);
       backdrop-filter: blur(8px);
-      transition: opacity 0.28s ease;
     }
     #loader[hidden] { display: none; }
     .loader-card {
-      width: min(420px, 100%);
+      width: min(440px, 100%);
       background: var(--panel-solid);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
@@ -148,7 +170,6 @@
       width: 18%;
       background: linear-gradient(90deg, var(--crimson), var(--accent));
       border-radius: 999px;
-      transition: width 0.2s ease;
     }
 
     /* ==================== 3D VIEWER WORKSPACE ==================== */
@@ -198,7 +219,7 @@
       flex: none;
     }
     .brand h1 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
-    .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .brand span.sub { font-size: 12px; color: var(--muted); display: block; }
     .brand .ver-pill {
       display: inline-block;
       font-size: 11px;
@@ -216,10 +237,15 @@
       gap: 6px;
       align-items: center;
     }
+    .quick-group {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
     .divider-v {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
+      inline-size: 0;
+      block-size: 22px;
+      border-inline-start: 1px solid var(--border);
       margin: 0 2px;
     }
     .top-actions { display: flex; gap: 6px; align-items: center; }
@@ -233,22 +259,22 @@
     }
     aside.control-panel {
       pointer-events: auto;
-      width: 304px;
+      width: 316px;
       max-height: calc(100vh - 150px);
       overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px;
+      padding: 12px;
       backdrop-filter: blur(10px);
       display: grid;
-      gap: 12px;
+      gap: 11px;
     }
     aside.control-panel.collapsed { display: none; }
     .sec {
       display: grid;
-      gap: 8px;
-      padding-bottom: 11px;
+      gap: 7px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .sec:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -260,10 +286,11 @@
     }
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .field-hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
     /* Brand-Consistent Accessible Range Slider (Modern Web Guidance) */
-    .slider-row { display: grid; gap: 4px; font-size: 12px; }
+    .slider-row { display: grid; gap: 3px; font-size: 12px; }
     .slider-row .slider-head {
       display: flex;
       justify-content: space-between;
@@ -281,7 +308,7 @@
       --slider-thumb-size: 1.15rem;
       --slider-track-radius: 999px;
       --slider-thumb-radius: 50%;
-      --slider-track-color: rgba(255, 255, 255, 0.22);
+      --slider-track-color: rgba(255, 255, 255, 0.24);
       --slider-fill-color: var(--accent);
       --slider-thumb-color: var(--accent-strong);
       --slider-direction: to right;
@@ -294,12 +321,16 @@
 
       appearance: none;
       inline-size: 100%;
-      block-size: 2.1rem;
+      block-size: 2.0rem;
       margin: 0;
       padding: 0;
       border: 0;
+      border-radius: 0;
       background: transparent;
       cursor: pointer;
+    }
+    input[type="range"]:dir(rtl) {
+      --slider-direction: to left;
     }
     @supports not (opacity: progress(1, 0, 100)) {
       input[type="range"] {
@@ -358,8 +389,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 13px;
-      max-width: 330px;
+      padding: 10px 13px;
+      max-width: 344px;
       font-size: 12px;
       line-height: 1.45;
       color: var(--muted);
@@ -390,7 +421,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 22px 24px;
-      max-width: 520px;
+      max-width: 540px;
       width: calc(100% - 32px);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
     }
@@ -412,8 +443,8 @@
       white-space: nowrap !important;
     }
 
-    @media (max-width: 900px) {
-      aside.control-panel { width: 262px; }
+    @media (max-width: 960px) {
+      aside.control-panel { width: 270px; }
       .info-pill { display: none; }
       .hint-text { display: none; }
     }
@@ -433,9 +464,9 @@
   <section id="loader" aria-label="Loading 3D Depot Geometry">
     <div class="loader-card">
       <div class="loader-badge">Walt Disney Hometown Museum - Marceline, MO</div>
-      <h1>1913 AT&amp;SF Old Santa Fe Depot</h1>
+      <h1>1913 AT&amp;SF Old Santa Fe Depot (HO 1:87.1)</h1>
       <p id="loader-status" class="loader-sub">
-        Loading 4-color Bambu Lab P1S CAD masonry &amp; removable roof geometry (v19)...
+        Loading v20 HO-scale 3-color (Red / White / Black) tab-and-slot P1S kit geometry...
       </p>
       <div class="progress-wrap" aria-hidden="true">
         <div id="loader-bar" class="progress-bar"></div>
@@ -452,17 +483,22 @@
       <div class="brand">
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
-          <h1>1913 Old Santa Fe Depot - Marceline, MO <span class="ver-pill">v19</span></h1>
-          <span>Walt Disney Hometown Museum - 4-Color Bambu Lab P1S CAD Model (v19)</span>
+          <h1>1913 Old Santa Fe Depot - Marceline, MO <span class="ver-pill">v20</span></h1>
+          <span class="sub">HO Scale (1:87.1 - 15.0" Brick / 16.1" Overall) - 3-Color Tab-and-Slot Bambu P1S Kit</span>
         </div>
       </div>
 
-      <div class="quick-bar" role="toolbar" aria-label="Quick Scene Controls">
-        <button type="button" id="quick-day-btn" data-env-btn="day" aria-pressed="true">Day Mode</button>
-        <button type="button" id="quick-night-btn" data-env-btn="night" aria-pressed="false">Night Mode</button>
-        <div class="divider-v" aria-hidden="true"></div>
-        <button type="button" id="quick-lights-btn" aria-pressed="false">Interior Lights: OFF</button>
-        <button type="button" id="quick-roof-btn" aria-pressed="false">Lift Roof Off</button>
+      <div id="quick-toolbar" class="quick-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Quick Scene Controls" aria-controls="canvas-wrap">
+        <div class="quick-group" role="group" aria-label="Time of day">
+          <button type="button" id="quick-day-btn" data-env-btn="day" aria-pressed="true">Day Mode</button>
+          <button type="button" id="quick-night-btn" data-env-btn="night" aria-pressed="false">Night Mode</button>
+        </div>
+        <span class="divider-v" role="separator" aria-orientation="vertical"></span>
+        <div class="quick-group" role="group" aria-label="Model actions">
+          <button type="button" id="quick-lights-btn" aria-pressed="false">Interior Lights</button>
+          <button type="button" id="quick-roof-btn" aria-pressed="false">Lift Roof Lid</button>
+          <button type="button" id="quick-explode-btn" aria-pressed="false">Explode 3-Color Kit</button>
+        </div>
       </div>
 
       <div class="top-actions">
@@ -473,6 +509,40 @@
 
     <div class="middle-row">
       <aside id="control-panel" class="control-panel" aria-label="Depot Model Controls">
+        <div class="sec">
+          <h2>3-Color Tab &amp; Slot Kit (8 Single-Color Plates)</h2>
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="explode-slider">Explode 3-Color Kit</label>
+              <span id="explode-val" class="slider-val">Assembled (0%)</span>
+            </div>
+            <input
+              id="explode-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              aria-valuetext="Assembled 0 percent exploded"
+            >
+          </div>
+          <div class="btn-grid">
+            <button type="button" id="kit-assemble-btn" aria-pressed="true">Assembled (0%)</button>
+            <button type="button" id="kit-explode-btn" aria-pressed="false">Exploded (100%)</button>
+          </div>
+          <div class="btn-grid-4" role="group" aria-label="Filter by Filament Color">
+            <button type="button" data-color-filter="all" aria-pressed="true" title="Show all 3 filament colors">All 3</button>
+            <button type="button" data-color-filter="red" aria-pressed="false" title="Show Red Plates 1-2">
+              <span class="swatch-dot" style="background:#8e2f26;" aria-hidden="true"></span>Red
+            </button>
+            <button type="button" data-color-filter="white" aria-pressed="false" title="Show White Plates 3-6">
+              <span class="swatch-dot" style="background:#f4f0e6;" aria-hidden="true"></span>White
+            </button>
+            <button type="button" data-color-filter="black" aria-pressed="false" title="Show Black Plates 7-8">
+              <span class="swatch-dot" style="background:#242629;" aria-hidden="true"></span>Black
+            </button>
+          </div>
+        </div>
+
         <div class="sec">
           <h2>Removable Roof &amp; Chimney Handle</h2>
           <div class="slider-row">
@@ -494,7 +564,7 @@
             <button type="button" id="roof-lift-btn" aria-pressed="false">Raised (100%)</button>
           </div>
           <p class="field-hint">
-            Tip: You can also click directly on the central brick chimney grab handle in 3D to lift or seat the light-gray roof lid.
+            Click directly on the central red-brick chimney grab handle in 3D to lift the keystone-pinned black roof lid off its shelf.
           </p>
         </div>
 
@@ -506,7 +576,7 @@
           </div>
           <div class="btn-grid">
             <button type="button" id="interior-lights-toggle" aria-pressed="false" style="grid-column: 1 / -1;">
-              Interior &amp; Porch Lights: OFF
+              Interior &amp; Porch Lights
             </button>
           </div>
           <div class="slider-row">
@@ -529,16 +599,16 @@
           <h2>Architectural &amp; Print Details</h2>
           <div class="btn-grid">
             <button type="button" id="porch-extras-toggle" aria-pressed="true" style="grid-column: 1 / -1;">
-              Prairie Porch Lamps &amp; Chains: ON
+              Prairie Porch Lamps &amp; Chains
             </button>
           </div>
           <div class="btn-grid">
-            <button type="button" data-finish="ams4" aria-pressed="true">4-Color AMS</button>
+            <button type="button" data-finish="ams4" aria-pressed="true">3-Color Kit</button>
             <button type="button" data-finish="mono" aria-pressed="false">Single-Color</button>
           </div>
           <div class="btn-grid">
             <button type="button" id="spin-toggle" aria-pressed="false" style="grid-column: 1 / -1;">
-              Auto-Spin Turntable: OFF
+              Auto-Spin Turntable
             </button>
           </div>
         </div>
@@ -547,44 +617,45 @@
           <h2>Display Base</h2>
           <div class="btn-grid-3">
             <button type="button" data-base="platform" aria-pressed="true">Platform</button>
-            <button type="button" data-base="p1s" aria-pressed="false">P1S Bed</button>
+            <button type="button" data-base="p1s" aria-pressed="false">2x P1S Beds</button>
             <button type="button" data-base="none" aria-pressed="false">360 Off</button>
           </div>
           <p id="base-hint" class="field-hint">
-            Marceline brick station platform &amp; AT&amp;SF mainline track. Switch to 360 Off to inspect the hollow underside.
+            Marceline brick station platform &amp; AT&amp;SF HO mainline track. Switch to 2x P1S Beds to preview the 16.1" HO footprint across two 256 mm beds.
           </p>
         </div>
       </aside>
 
       <div id="info-pill" class="info-pill" aria-live="polite">
-        <strong>1913 AT&amp;SF Old Santa Fe Depot (v19 - 1:160 / 16" / 24")</strong>
-        Exact watertight CAD mesh: running-bond brickwork, 2-over-2 open window frames, 4-over-3 half-block stacked pavilion roofline coping, multi-plane square corner block + 2 upper blocks, 3 Trackside + 4 SW porch chains, and removable roof lid.
+        <strong>1913 AT&amp;SF Old Santa Fe Depot (v20 - HO 1:87.1 3-Color Kit)</strong>
+        8 pure single-color Bambu Lab P1S plates (Red Plates 1-2, White Plates 3-6, Black Plates 7-8) with zero filament swaps, zero supports, hidden corner seams behind Black downspouts, upturned White foundation alignment curbs, flat-printed 2-story window combs, back-inserted Black MARCELINE raised-letter plates, and keystone-pinned removable Black roof lid.
       </div>
     </div>
 
     <footer class="cam-bar">
       <div class="cam-buttons" role="group" aria-label="Camera Viewpoints">
         <button type="button" data-cam="hero">Trackside 3/4</button>
+        <button type="button" data-cam="exploded">Exploded 3-Color Kit</button>
         <button type="button" data-cam="sw">SW Entrance</button>
         <button type="button" data-cam="street">Street-Side</button>
         <button type="button" data-cam="ne">NE Beanery</button>
         <button type="button" data-cam="inside">Inside (Lift Roof)</button>
-        <button type="button" data-cam="finial">Finials &amp; Diamonds</button>
+        <button type="button" data-cam="finial">4-over-3 &amp; Finials</button>
         <button type="button" data-cam="porch">Porch &amp; Lamps</button>
       </div>
-      <span class="hint-text">Drag: Orbit 360 | Click Chimney: Lift Roof | Scroll: Zoom</span>
+      <span class="hint-text">Drag: Orbit 360 | Click Chimney: Lift Roof | Explode Slider: Inspect Tabs &amp; Slots</span>
     </footer>
   </div>
 
-  <div id="sr-status" class="sr-only" aria-live="polite"></div>
+  <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
 
   <dialog id="help-dialog" aria-labelledby="help-title" closedby="any">
-    <h1 id="help-title">How to Explore the 1913 Old Santa Fe Depot</h1>
+    <h1 id="help-title">How to Explore the HO-Scale 3-Color Depot Kit (v20)</h1>
     <ul>
-      <li><strong>Raise &amp; Lower the Roof:</strong> Drag the <strong>Raise Roof Lid</strong> slider, click <strong>Lift Roof Off</strong>, or click directly on the <strong>central brick chimney grab handle</strong> in the 3D view to lift the light-gray roof off its internal 45-degree shelf and peer inside.</li>
-      <li><strong>Interior &amp; Porch Lighting:</strong> Toggle <strong>Interior Lights</strong> ON or OFF at any time to shine warm 2700K incandescent light out through all ~90 open see-through window sash frames and light up the 5 optional square Prairie porch lamps.</li>
-      <li><strong>Day &amp; Night Modes:</strong> Switch between sunny Missouri <strong>Day Mode</strong> and twilight <strong>Night Mode</strong> (Night Mode automatically turns on the interior lights if they are off, and you can still toggle the lights freely).</li>
-      <li><strong>Print Inspection:</strong> Switch the Display Base between the <strong>Marceline Brick Platform &amp; Track</strong>, the <strong>256 x 256 mm Bambu Lab P1S PEI Build Plate</strong>, or <strong>360 Off</strong> to tumble underneath the open-bottom hollow shell.</li>
+      <li><strong>Explode 3-Color Kit &amp; Filter by Spool:</strong> Drag <strong>Explode 3-Color Kit</strong> (or click <strong>Explode 3-Color Kit</strong>) to separate the Red brick modules, dovetail White foundation trays, flat-printed White window combs, back-inserted Black MARCELINE raised-letter plates, 4-over-3 White roofline coping, and keystone-pinned Black roof lid along their assembly axes. Filter by <strong>Red</strong>, <strong>White</strong>, or <strong>Black</strong> to inspect each filament group.</li>
+      <li><strong>Raise &amp; Lower the Roof:</strong> Drag <strong>Raise Roof Lid</strong> or click directly on the <strong>central brick chimney grab handle</strong> in 3D to lift the removable Black roof off its internal 45-degree shelf.</li>
+      <li><strong>Day / Night &amp; Interior Lighting:</strong> Toggle <strong>Interior Lights</strong> or <strong>Night Mode</strong> to shine warm 2700K incandescent light through all ~90 open see-through window frames and the 5 Prairie porch lamps.</li>
+      <li><strong>2x P1S Build Plate Reference:</strong> Select <strong>2x P1S Beds</strong> under Display Base to compare the 16.14-inch HO-scale building footprint against two side-by-side 256 x 256 mm Bambu Lab P1S PEI plates.</li>
     </ul>
     <form method="dialog" style="display:flex;justify-content:flex-end;">
       <button class="primary" value="close" autofocus>Got It</button>
@@ -611,13 +682,40 @@
       slider.style.setProperty("--control-value", slider.value);
     }
 
+    // Install roving-tabindex fallback on quick-toolbar only where native focusgroup is unsupported
+    function initToolbarFocusgroupFallback(bar) {
+      if (!bar || ("focusGroup" in HTMLElement.prototype)) return;
+      const items = Array.from(bar.querySelectorAll("button"));
+      if (!items.length) return;
+      items.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+      bar.addEventListener("focusin", ({ target }) => {
+        if (items.includes(target)) {
+          items.forEach((b) => { b.tabIndex = b === target ? 0 : -1; });
+        }
+      });
+      bar.addEventListener("keydown", (e) => {
+        const idx = items.indexOf(document.activeElement);
+        if (idx < 0) return;
+        const rtl = getComputedStyle(bar).direction === "rtl";
+        let next = -1;
+        if (e.key === "ArrowRight") next = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+        else if (e.key === "ArrowLeft") next = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = items.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          items[next].focus();
+        }
+      });
+    }
+
     async function loadDepotBundle() {
       loaderBar.style.width = "32%";
-      const resp = await fetch("data/wdhm-depot-v19.bin.gz", { cache: "no-cache" });
-      if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
+      const resp = await fetch("data/wdhm-depot-v20.bin.gz", { cache: "no-cache" });
+      if (!resp.ok) throw new Error(`Failed to fetch v20 CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderBar.style.width = "64%";
-      loaderStatus.textContent = "Decompressing watertight v19 CAD triangles...";
+      loaderStatus.textContent = "Decompressing watertight v20 HO 3-color kit triangles...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
@@ -636,7 +734,6 @@
         const indexed = new THREE.BufferGeometry();
         indexed.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vSlice.buffer), 3));
         indexed.setIndex(new THREE.BufferAttribute(new Uint32Array(iSlice.buffer), 1));
-        // Expand to non-indexed so computeVertexNormals() gives razor-sharp flat CAD facets on every brick & coping block!
         const flatGeo = indexed.toNonIndexed();
         flatGeo.computeVertexNormals();
         indexed.dispose();
@@ -653,36 +750,39 @@
       lightLevel: 1.0,       // 0.30 .. 2.20
       roofFrac: 0.0,         // 0.0 (seated on shelf) .. 1.0 (lifted off)
       targetRoofFrac: 0.0,
-      porchExtras: true,     // 5 optional square Prairie lamps + 8 micro-chains
-      finish: "ams4",        // "ams4" | "mono"
+      explodeFrac: 0.0,      // 0.0 (assembled) .. 1.0 (exploded 3-color kit)
+      targetExplodeFrac: 0.0,
+      colorFilter: "all",    // "all" | "red" | "white" | "black"
+      porchExtras: true,     // 5 optional square Prairie lamps + 7 micro-chains
+      finish: "ams4",        // "ams4" (3-color kit) | "mono"
       baseMode: "platform",  // "platform" | "p1s" | "none"
       autoSpin: false,
     };
 
     let scene, camera, renderer, controls;
     let hemiLight, sunMoonLight, fillLight, bounceLight;
-    let depotGroup, lidGroup, porchExtrasGroup, lampsGlowMeshes = [];
+    let kitRootGroup, porchExtrasGroup;
     let interiorInsertGroup, interiorLightsGroup, interiorPointLights = [], porchPointLights = [], interiorBulbMeshes = [];
     let platformBaseGroup, p1sBedGroup, starField;
     let clickableLidMeshes = [];
-    let lidSeatedY = 0.4814;
+    let kitParts = [];
+    let colorMeshes = [];
     let animRoof = null;
-    const ROOF_LIFT_MAX = 0.88; // +88 mm vertical lift + gentle set-aside offset for unobstructed interior view!
+    let animExplode = null;
+    const ROOF_LIFT_MAX = 0.88;
 
     let mats = {};
-    let colorMeshes = [];
 
     function createMaterials() {
       mats = {
-        brick: new THREE.MeshStandardMaterial({ color: 0x8e2f26, roughness: 0.78, metalness: 0.03 }),
-        cream: new THREE.MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.62, metalness: 0.02 }),
-        charcoal: new THREE.MeshStandardMaterial({ color: 0x242629, roughness: 0.50, metalness: 0.38 }),
-        concrete: new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.84, metalness: 0.02 }),
+        red: new THREE.MeshStandardMaterial({ color: 0x8e2f26, roughness: 0.78, metalness: 0.03 }),
+        white: new THREE.MeshStandardMaterial({ color: 0xf2ede0, roughness: 0.58, metalness: 0.02 }),
+        black: new THREE.MeshStandardMaterial({ color: 0x242629, roughness: 0.48, metalness: 0.34 }),
         lampGlass: new THREE.MeshStandardMaterial({
-          color: 0xf4ebd2,
+          color: 0xf7f2e4,
           emissive: 0xffb854,
           emissiveIntensity: 0.0,
-          roughness: 0.38,
+          roughness: 0.36,
           metalness: 0.0,
         }),
         chainIron: new THREE.MeshStandardMaterial({ color: 0x2a2e34, roughness: 0.42, metalness: 0.72 }),
@@ -690,24 +790,18 @@
       };
     }
 
-    // Build authentic Marceline H-footprint interior museum floor, center waiting-room benches/counters & warm ceiling fixtures
     function buildInteriorArchitectureAndLights() {
-      const FT_U = (304.8 / 160.0) * 0.01; // 0.01905 units/ft
-      // Exact asymmetric H-pavilion inner floor polygon (inset 3.1 mm = 0.031 units so zero exterior bleed!)
+      const FT_U = (304.8 / 160.0) * 0.01;
       const IN = 0.031;
       const X_END = 54.40 * FT_U - IN;
       const X_STP = 32.80 * FT_U - IN;
       const X_STP_OUT = 32.80 * FT_U + IN;
-      // Remember Three.js Z = -OpenSCAD_Y:
-      //   Trackside (-Y in SCAD) is +Z in Three.js! Street-Side (+Y in SCAD) is -Z in Three.js!
       const Z_TR_NE  =  30.00 * FT_U - IN;
       const Z_TR_CEN =  22.50 * FT_U - IN;
       const Z_TR_SW  =  25.00 * FT_U - IN;
       const Z_ST_PAV = -30.00 * FT_U + IN;
       const Z_ST_CEN = -28.75 * FT_U + IN;
 
-      // Shape in (X, -Z) because rotation.x = -Math.PI/2 maps local (x, y, 0) -> world (x, 0, -y)!
-      // Let's build extruded flat BufferGeometry directly in world XZ at Y = 0.006!
       const shape = new THREE.Shape([
         new THREE.Vector2(-X_END,     -Z_TR_NE),
         new THREE.Vector2(-X_STP_OUT, -Z_TR_NE),
@@ -725,7 +819,6 @@
 
       interiorInsertGroup = new THREE.Group();
 
-      // Warm oak museum floor texture
       const cvs = document.createElement("canvas");
       cvs.width = 512; cvs.height = 512;
       const ctx = cvs.getContext("2d");
@@ -744,69 +837,49 @@
 
       const floorGeo = new THREE.ShapeGeometry(shape);
       floorGeo.rotateX(-Math.PI / 2);
-      const floorMat = new THREE.MeshStandardMaterial({
-        map: floorTex,
-        roughness: 0.72,
-        metalness: 0.04,
-      });
-      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      const floorMesh = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.72, metalness: 0.04 }));
       floorMesh.position.y = 0.011;
       floorMesh.receiveShadow = true;
       interiorInsertGroup.add(floorMesh);
 
-      // Subtle historic 1913 waiting-room oak benches & ticket counter visible when roof is lifted!
       const oakMat = new THREE.MeshStandardMaterial({ color: 0x5c381e, roughness: 0.62 });
       const counterTopMat = new THREE.MeshStandardMaterial({ color: 0xd8ccb4, roughness: 0.45 });
-      const wallPlasterMat = new THREE.MeshStandardMaterial({ color: 0xcab99a, roughness: 0.85 });
 
       const addBox = (w, h, d, x, y, z, mat) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
         m.position.set(x, y, z);
-        m.castShadow = false;
         m.receiveShadow = true;
         interiorInsertGroup.add(m);
         return m;
       };
 
-      // Waiting room back-to-back wooden passenger pews in SW & Central hall
       for (const bx of [-0.36, -0.14, 0.14, 0.36, 0.68]) {
         for (const bz of [-0.16, 0.14]) {
           addBox(0.13, 0.022, 0.055, bx, 0.022, bz, oakMat);
           addBox(0.13, 0.040, 0.010, bx, 0.038, bz, oakMat);
         }
       }
-      // Central ticket office partition & display islands (low enough to never block open windows!)
       addBox(0.28, 0.055, 0.14, 0.0, 0.038, -0.02, oakMat);
       addBox(0.29, 0.008, 0.15, 0.0, 0.068, -0.02, counterTopMat);
-      // Two low museum exhibit partition walls with warm plaster tone to bounce interior light richly!
-      addBox(0.018, 0.21, 0.44, -0.58, 0.115, -0.04, wallPlasterMat);
-      addBox(0.018, 0.21, 0.44,  0.58, 0.115, -0.02, wallPlasterMat);
 
-      // Second-floor perimeter mezzanine gallery walkways along NE & SW pavilions (at inter-floor spandrel Y = 0.265)
       const mezMat = new THREE.MeshStandardMaterial({ color: 0x7c5536, roughness: 0.75 });
-      addBox(0.32, 0.012, 0.96, -0.82, 0.262, -0.01, mezMat);
-      addBox(0.32, 0.012, 0.88,  0.82, 0.262, -0.05, mezMat);
-      // Connecting rear mezzanine gallery bridge with open central atrium!
-      addBox(1.34, 0.012, 0.16,  0.00, 0.262, -0.40, mezMat);
+      addBox(0.30, 0.012, 0.94, -0.82, 0.262, -0.01, mezMat);
+      addBox(0.30, 0.012, 0.86,  0.82, 0.262, -0.05, mezMat);
+      addBox(1.22, 0.012, 0.15,  0.00, 0.262, -0.40, mezMat);
 
       scene.add(interiorInsertGroup);
 
-      // ==================== WARM 2700K INTERIOR & PORCH LIGHTING ====================
       interiorLightsGroup = new THREE.Group();
       const bulbGeo = new THREE.SphereGeometry(0.016, 12, 10);
-
-      // 8 Interior PointLights spanning Floor 1 and Floor 2 across NE Pavilion, Central Hall, and SW Pavilion
-      // so warm incandescent light pours evenly out of EVERY open window on all 4 facades!
       const interiorZones = [
-        // [x, y, z, baseIntensity, distance]
-        [-0.80, 0.15,  0.02, 0.55, 1.45], // NE Beanery Floor 1
-        [-0.80, 0.39,  0.02, 0.62, 1.45], // NE Beanery Floor 2
-        [-0.30, 0.16, -0.04, 0.58, 1.50], // Central West/Left Floor 1
-        [-0.30, 0.38, -0.04, 0.62, 1.50], // Central West/Left Floor 2
-        [ 0.30, 0.16, -0.04, 0.58, 1.50], // Central East/Right Floor 1
-        [ 0.30, 0.38, -0.04, 0.62, 1.50], // Central East/Right Floor 2
-        [ 0.82, 0.15, -0.04, 0.55, 1.45], // SW Main Entrance Floor 1
-        [ 0.82, 0.39, -0.04, 0.62, 1.45], // SW Main Entrance Floor 2
+        [-0.80, 0.15,  0.02, 0.55, 1.45],
+        [-0.80, 0.39,  0.02, 0.62, 1.45],
+        [-0.30, 0.16, -0.04, 0.58, 1.50],
+        [-0.30, 0.38, -0.04, 0.62, 1.50],
+        [ 0.30, 0.16, -0.04, 0.58, 1.50],
+        [ 0.30, 0.38, -0.04, 0.62, 1.50],
+        [ 0.82, 0.15, -0.04, 0.55, 1.45],
+        [ 0.82, 0.39, -0.04, 0.62, 1.45],
       ];
 
       for (const [lx, ly, lz, inten, dist] of interiorZones) {
@@ -827,11 +900,9 @@
         interiorLightsGroup.add(bulb);
         interiorBulbMeshes.push(bulb);
       }
-
       scene.add(interiorLightsGroup);
     }
 
-    // Build 5 optional Square Prairie Porch Pendant Lamps + 8 Hanging Micro-Chains
     function buildPorchLampsAndChains(header, geos) {
       porchExtrasGroup = new THREE.Group();
       const lampYOff = header.lamp_height_units;
@@ -840,16 +911,15 @@
         const lg = new THREE.Group();
         lg.position.set(px, py - lampYOff, pz);
 
-        const mFrame = new THREE.Mesh(geos.lamp_charcoal, mats.charcoal);
+        const mFrame = new THREE.Mesh(geos.lamp_black, mats.black);
         mFrame.castShadow = true;
         lg.add(mFrame);
+        colorMeshes.push({ mesh: mFrame, amsMat: mats.black, colorGroup: "black" });
 
-        const mGlass = new THREE.Mesh(geos.lamp_cream, mats.lampGlass);
+        const mGlass = new THREE.Mesh(geos.lamp_white, mats.lampGlass);
         lg.add(mGlass);
-        lampsGlowMeshes.push(mGlass);
-        colorMeshes.push({ mesh: mFrame, amsMat: mats.charcoal });
+        colorMeshes.push({ mesh: mGlass, amsMat: mats.lampGlass, colorGroup: "white" });
 
-        // Dedicated warm porch pool light beneath each Prairie pendant lantern
         const pl = new THREE.PointLight(0xffc266, 0.0, 0.68, 1.5);
         pl.position.set(px, py - lampYOff - 0.015, pz);
         pl.userData.baseIntensity = 0.24;
@@ -859,7 +929,6 @@
         porchExtrasGroup.add(lg);
       }
 
-      // 7 Authentic Hanging Micro-Chains (3 on Trackside long side + 4 on SW Main Entrance) from wall-mount through-holes down to canopy roof sockets!
       const linkGeo = new THREE.TorusGeometry(0.0052, 0.0017, 7, 12);
       for (const ch of header.chains) {
         const pTop = new THREE.Vector3(...ch.top);
@@ -868,8 +937,8 @@
         const len = dir.length();
         const dirUnit = dir.clone().normalize();
         const nLinks = Math.max(8, Math.round(len / 0.0082));
-
         const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirUnit);
+
         for (let i = 0; i <= nLinks; i++) {
           const t = i / nLinks;
           const pos = new THREE.Vector3().lerpVectors(pTop, pBot, t);
@@ -885,11 +954,9 @@
       scene.add(porchExtrasGroup);
     }
 
-    // Build Marceline Brick Station Platform & AT&SF Mainline Track Base
     function buildMarcelinePlatformAndTrack() {
       platformBaseGroup = new THREE.Group();
 
-      // Procedural red-brown antique Marceline brick station apron texture
       const cvs = document.createElement("canvas");
       cvs.width = 512; cvs.height = 512;
       const ctx = cvs.getContext("2d");
@@ -917,19 +984,16 @@
       const tieMat = new THREE.MeshStandardMaterial({ color: 0x4b3624, roughness: 0.88 });
       const railMat = new THREE.MeshStandardMaterial({ color: 0xc9d0d8, roughness: 0.28, metalness: 0.86 });
 
-      // Main brick platform apron (Y = -0.022 .. 0.000)
       const plat = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.022, 2.05), platMat);
       plat.position.set(0.04, -0.011, 0.14);
       plat.receiveShadow = true;
       platformBaseGroup.add(plat);
 
-      // Concrete platform curb edging along Trackside (+Z = +0.76)
       const curb = new THREE.Mesh(new THREE.BoxGeometry(3.57, 0.026, 0.035), curbMat);
       curb.position.set(0.04, -0.011, 0.765);
       curb.receiveShadow = true;
       platformBaseGroup.add(curb);
 
-      // AT&SF Mainline Ballast Roadbed + Wooden Ties + Steel Rails in front of Trackside platform (+Z = +0.96)
       const trackZ = 0.96;
       const trackLen = 3.55;
       const ballast = new THREE.Mesh(new THREE.BoxGeometry(trackLen, 0.018, 0.36), ballastMat);
@@ -937,8 +1001,8 @@
       ballast.receiveShadow = true;
       platformBaseGroup.add(ballast);
 
-      // N-scale 9 mm gauge -> 0.090 units in our 1 unit = 100 mm scene!
-      const gauge = 0.090;
+      // NMRA HO-scale 16.5 mm track gauge normalized to scene units: 16.5 / 183.7 = 0.0898 units!
+      const gauge = 0.0898;
       const tiePitch = 0.036;
       const nTies = Math.floor(trackLen / tiePitch);
       const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(0.016, 0.009, 0.175), tieMat, nTies);
@@ -961,53 +1025,57 @@
       scene.add(platformBaseGroup);
     }
 
-    // Build Exact 256 x 256 mm Bambu Lab P1S Textured PEI Build Plate Reference
-    function buildP1SBed() {
+    // Build TWO Side-by-Side 256 x 256 mm Bambu Lab P1S Textured PEI Build Plates at True HO 1:87.1 Scale!
+    function buildP1SBed(header) {
       p1sBedGroup = new THREE.Group();
-      const bedSize = 2.56; // 256 mm = 2.56 units
+      const bedSize = header.p1s_bed_units || 1.3936; // 256 mm in HO scene units
 
-      const cvs = document.createElement("canvas");
-      cvs.width = 512; cvs.height = 512;
-      const ctx = cvs.getContext("2d");
-      ctx.fillStyle = "#22252b";
-      ctx.fillRect(0, 0, 512, 512);
+      function makeBedPlate(label, centerX) {
+        const cvs = document.createElement("canvas");
+        cvs.width = 512; cvs.height = 512;
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = "#22252b";
+        ctx.fillRect(0, 0, 512, 512);
 
-      // 16 mm grid lines (16 divisions across 256 mm)
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i <= 16; i++) {
-        const p = (i / 16) * 512;
-        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 512); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(512, p); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i <= 16; i++) {
+          const p = (i / 16) * 512;
+          ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(512, p); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(240, 180, 76, 0.65)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(3, 3, 506, 506);
+
+        const cutW = (18 / 256) * 512;
+        const cutH = (28 / 256) * 512;
+        ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
+        ctx.fillRect(3, 512 - cutH - 3, cutW, cutH);
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(3, 512 - cutH - 3, cutW, cutH);
+
+        ctx.fillStyle = "rgba(240, 180, 76, 0.90)";
+        ctx.font = "bold 20px system-ui, sans-serif";
+        ctx.fillText(label, 54, 494);
+
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+
+        const plate = new THREE.Mesh(
+          new THREE.BoxGeometry(bedSize, 0.012, bedSize),
+          new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.22 })
+        );
+        plate.position.set(centerX, -0.006, 0.0);
+        plate.receiveShadow = true;
+        return plate;
       }
-      ctx.strokeStyle = "rgba(240, 180, 76, 0.55)";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(3, 3, 506, 506);
 
-      // Front-left [0..18] x [0..28] mm AMS filament cutter exclusion zone
-      const cutW = (18 / 256) * 512;
-      const cutH = (28 / 256) * 512;
-      ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
-      ctx.fillRect(3, 512 - cutH - 3, cutW, cutH);
-      ctx.strokeStyle = "rgba(248, 113, 113, 0.8)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(3, 512 - cutH - 3, cutW, cutH);
-
-      ctx.fillStyle = "rgba(240, 180, 76, 0.82)";
-      ctx.font = "bold 18px system-ui, sans-serif";
-      ctx.fillText("BAMBU LAB P1S - 256 x 256 mm PEI", 92, 496);
-
-      const tex = new THREE.CanvasTexture(cvs);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
-
-      const plate = new THREE.Mesh(
-        new THREE.BoxGeometry(bedSize, 0.012, bedSize),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.22 })
-      );
-      plate.position.set(0.03, -0.006, 0.0);
-      plate.receiveShadow = true;
-      p1sBedGroup.add(plate);
+      const gap = 0.05;
+      p1sBedGroup.add(makeBedPlate("P1S BED 1 (256 x 256 mm)", -(bedSize * 0.5 + gap * 0.5) + 0.03));
+      p1sBedGroup.add(makeBedPlate("P1S BED 2 (256 x 256 mm)",  (bedSize * 0.5 + gap * 0.5) + 0.03));
       p1sBedGroup.visible = false;
       scene.add(p1sBedGroup);
     }
@@ -1033,91 +1101,134 @@
       scene.add(starField);
     }
 
+    // Build all 16 physical v20 HO 3-Color Tab-and-Slot Kit Sub-Assemblies with true 3D Explode Vectors!
     function buildDepotMeshes(header, geos) {
-      lidSeatedY = header.lid_seated_y;
+      kitRootGroup = new THREE.Group();
 
-      depotGroup = new THREE.Group();
-      const shellParts = [
-        ["depot_brick",    mats.brick],
-        ["depot_cream",    mats.cream],
-        ["depot_charcoal", mats.charcoal],
-        ["depot_concrete", mats.concrete],
+      // [meshKey, colorGroup, explodeVec (Three.js X, Y, Z), isRoofLid]
+      const specs = [
+        ["white_foundation",     "white", [ 0.00, -0.32,  0.00], false],
+        ["red_center",           "red",   [ 0.00,  0.00,  0.00], false],
+        ["red_ne",               "red",   [-0.36,  0.00,  0.00], false],
+        ["red_sw",               "red",   [ 0.36,  0.00,  0.00], false],
+        ["white_windows_track",  "white", [ 0.00,  0.00,  0.34], false],
+        ["white_windows_street", "white", [ 0.00,  0.00, -0.34], false],
+        ["white_windows_ends",   "white", [ 0.00,  0.16,  0.00], false],
+        ["white_canopies",       "white", [ 0.14, -0.04,  0.42], false],
+        ["black_canopies",       "black", [ 0.18,  0.07,  0.48], false],
+        ["black_signage_trim",   "black", [ 0.00,  0.11,  0.20], false],
+        ["white_roofline",       "white", [ 0.00,  0.34,  0.00], false],
+        ["black_roof_ne",        "black", [-0.12,  0.58,  0.00], true],
+        ["black_roof_sw",        "black", [ 0.12,  0.58,  0.00], true],
+        ["red_chimneys",         "red",   [ 0.00,  0.78,  0.00], true],
+        ["white_chimney_caps",   "white", [ 0.00,  0.91,  0.00], true],
+        ["black_flues",          "black", [ 0.00,  1.00,  0.00], true],
       ];
-      for (const [key, mat] of shellParts) {
+
+      for (const [key, cGroup, expVec, isLid] of specs) {
+        const mat = mats[cGroup];
         const m = new THREE.Mesh(geos[key], mat);
         m.castShadow = true;
         m.receiveShadow = true;
-        depotGroup.add(m);
-        colorMeshes.push({ mesh: m, amsMat: mat });
+        m.userData = { key, colorGroup: cGroup, isRoofLid: isLid };
+        kitRootGroup.add(m);
+        kitParts.push({
+          mesh: m,
+          colorGroup: cGroup,
+          explodeVec: new THREE.Vector3(...expVec),
+          isRoofLid: isLid,
+        });
+        colorMeshes.push({ mesh: m, amsMat: mat, colorGroup: cGroup });
+        if (isLid) clickableLidMeshes.push(m);
       }
-      scene.add(depotGroup);
 
-      // Removable Light-Gray Roof Lid + Textured Red-Brick Chimney Grab Handle
-      lidGroup = new THREE.Group();
-      lidGroup.position.y = lidSeatedY;
-      const lidParts = [
-        ["lid_gray",     mats.concrete],
-        ["lid_brick",    mats.brick],
-        ["lid_cream",    mats.cream],
-        ["lid_charcoal", mats.charcoal],
-      ];
-      for (const [key, mat] of lidParts) {
-        const m = new THREE.Mesh(geos[key], mat);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        m.userData.isRoofLid = true;
-        lidGroup.add(m);
-        clickableLidMeshes.push(m);
-        colorMeshes.push({ mesh: m, amsMat: mat });
-      }
-      scene.add(lidGroup);
+      scene.add(kitRootGroup);
     }
 
-    // ==================== APPLY UI & LIGHTING STATES ====================
+    // ==================== APPLY KIT EXPLODE, ROOF LIFT & COLOR FILTER ====================
     function animateRoofTo(targetFrac, durationMs = 560) {
       state.targetRoofFrac = targetFrac;
-      animRoof = {
-        start: performance.now(),
-        dur: durationMs,
-        f0: state.roofFrac,
-        f1: targetFrac,
-      };
+      animRoof = { start: performance.now(), dur: durationMs, f0: state.roofFrac, f1: targetFrac };
     }
 
-    function applyRoofPosition() {
-      if (!lidGroup) return;
-      const f = state.roofFrac;
-      // Lift straight up off the 45-deg shelf first (0..40% clears all parapets & finials!), then gently glide back (-Z) so you can look straight down inside unobstructed!
-      const slideBack = Math.max(0, (f - 0.40) / 0.60) * 0.52;
-      lidGroup.position.set(0, lidSeatedY + f * ROOF_LIFT_MAX, -slideBack);
+    function animateExplodeTo(targetFrac, durationMs = 640) {
+      state.targetExplodeFrac = targetFrac;
+      animExplode = { start: performance.now(), dur: durationMs, f0: state.explodeFrac, f1: targetFrac };
+    }
+    window.__setExplode = (frac) => {
+      animExplode = null;
+      state.explodeFrac = frac;
+      state.targetExplodeFrac = frac;
+      applyKitAndRoofTransform();
+    };
+    window.__setColorFilter = (flt) => {
+      state.colorFilter = flt;
+      applyDetailsAndBase();
+    };
 
-      const pct = Math.round(f * 100);
-      const mm = Math.round(f * 88);
+    function applyKitAndRoofTransform() {
+      const rf = state.roofFrac;
+      const ef = state.explodeFrac;
+      const slideBack = Math.max(0, (rf - 0.40) / 0.60) * 0.52;
+
+      for (const p of kitParts) {
+        let px = p.explodeVec.x * ef;
+        let py = p.explodeVec.y * ef;
+        let pz = p.explodeVec.z * ef;
+        if (p.isRoofLid) {
+          py += rf * ROOF_LIFT_MAX;
+          pz -= slideBack;
+        }
+        p.mesh.position.set(px, py, pz);
+      }
+
+      if (porchExtrasGroup) {
+        porchExtrasGroup.visible = state.porchExtras && ef < 0.04 && (state.colorFilter === "all" || state.colorFilter === "black");
+      }
+      if (interiorInsertGroup) {
+        interiorInsertGroup.visible = (state.baseMode !== "none") && ef < 0.12 && state.colorFilter === "all";
+      }
+
+      // Sync Roof Slider UI
+      const rPct = Math.round(rf * 100);
+      const rMm = Math.round(rf * 88);
       const roofSlider = document.getElementById("roof-slider");
       const roofVal = document.getElementById("roof-val");
-      const quickRoofBtn = document.getElementById("quick-roof-btn");
-      const seatBtn = document.getElementById("roof-seat-btn");
-      const liftBtn = document.getElementById("roof-lift-btn");
-
-      roofSlider.value = String(pct);
+      roofSlider.value = String(rPct);
       syncRangeVars(roofSlider);
-
-      if (pct <= 1) {
+      if (rPct <= 1) {
         roofVal.textContent = "Seated on Shelf";
         roofSlider.setAttribute("aria-valuetext", "Seated on internal 45-degree shelf");
-      } else if (pct >= 99) {
+      } else if (rPct >= 99) {
         roofVal.textContent = "Raised Off (+88 mm)";
         roofSlider.setAttribute("aria-valuetext", "Roof fully raised off building");
       } else {
-        roofVal.textContent = `Lifted +${mm} mm (${pct}%)`;
-        roofSlider.setAttribute("aria-valuetext", `Roof lifted ${mm} millimeters`);
+        roofVal.textContent = `Lifted +${rMm} mm (${rPct}%)`;
+        roofSlider.setAttribute("aria-valuetext", `Roof lifted ${rMm} millimeters`);
       }
+      document.getElementById("quick-roof-btn").setAttribute("aria-pressed", String(rf > 0.15));
+      document.getElementById("roof-seat-btn").setAttribute("aria-pressed", String(rPct <= 2));
+      document.getElementById("roof-lift-btn").setAttribute("aria-pressed", String(rPct >= 98));
 
-      const isUp = f > 0.15;
-      quickRoofBtn.setAttribute("aria-pressed", String(isUp));
-      quickRoofBtn.textContent = isUp ? "Seat Roof Lid" : "Lift Roof Off";
-      seatBtn.setAttribute("aria-pressed", String(pct <= 2));
-      liftBtn.setAttribute("aria-pressed", String(pct >= 98));
+      // Sync Explode Slider UI
+      const ePct = Math.round(ef * 100);
+      const expSlider = document.getElementById("explode-slider");
+      const expVal = document.getElementById("explode-val");
+      expSlider.value = String(ePct);
+      syncRangeVars(expSlider);
+      if (ePct <= 1) {
+        expVal.textContent = "Assembled (0%)";
+        expSlider.setAttribute("aria-valuetext", "Assembled 0 percent exploded");
+      } else if (ePct >= 99) {
+        expVal.textContent = "Exploded (100%)";
+        expSlider.setAttribute("aria-valuetext", "Fully exploded 3-color tab and slot kit");
+      } else {
+        expVal.textContent = `Exploded (${ePct}%)`;
+        expSlider.setAttribute("aria-valuetext", `Kit exploded ${ePct} percent`);
+      }
+      document.getElementById("quick-explode-btn").setAttribute("aria-pressed", String(ef > 0.15));
+      document.getElementById("kit-assemble-btn").setAttribute("aria-pressed", String(ePct <= 2));
+      document.getElementById("kit-explode-btn").setAttribute("aria-pressed", String(ePct >= 98));
     }
 
     function applyEnvironmentAndLights() {
@@ -1131,48 +1242,39 @@
       if (starField) starField.visible = isNight;
 
       if (isNight) {
-        // Cool silvery moonlit Marceline night atmosphere (keeps brickwork & white trim legible even when interior lights are toggled OFF!)
         hemiLight.color.setHex(0x6384c2);
         hemiLight.groundColor.setHex(0x141b29);
         hemiLight.intensity = 0.56;
-
         sunMoonLight.color.setHex(0xa8c7ff);
         sunMoonLight.intensity = 0.78;
         sunMoonLight.position.set(3.8, 5.4, 4.2);
-
         fillLight.color.setHex(0x5d7ec9);
         fillLight.intensity = 0.40;
-
         bounceLight.intensity = 0.16;
         renderer.toneMappingExposure = 1.08;
       } else {
-        // Crisp Missouri sunny daylight
         hemiLight.color.setHex(0xfff6e8);
         hemiLight.groundColor.setHex(0x333c4a);
         hemiLight.intensity = 1.15;
-
         sunMoonLight.color.setHex(0xfff2dc);
         sunMoonLight.intensity = 2.25;
         sunMoonLight.position.set(4.2, 6.4, 4.8);
-
         fillLight.color.setHex(0xaad4ff);
         fillLight.intensity = 0.85;
-
         bounceLight.intensity = 0.45;
         renderer.toneMappingExposure = 1.12;
       }
 
-      // Interior + Prairie porch lighting
       const mult = state.lightsOn ? state.lightLevel * (isNight ? 1.35 : 1.05) : 0.0;
       for (const pl of interiorPointLights) {
         pl.intensity = pl.userData.baseIntensity * mult;
       }
       for (const bulb of interiorBulbMeshes) {
         bulb.material.emissiveIntensity = state.lightsOn ? (1.8 * state.lightLevel) : 0.0;
-        bulb.visible = state.lightsOn || state.roofFrac > 0.05;
+        bulb.visible = (state.lightsOn || state.roofFrac > 0.05) && state.explodeFrac < 0.12 && state.colorFilter === "all";
       }
 
-      const porchMult = (state.lightsOn && state.porchExtras) ? state.lightLevel * (isNight ? 1.35 : 0.95) : 0.0;
+      const porchMult = (state.lightsOn && state.porchExtras && state.explodeFrac < 0.04) ? state.lightLevel * (isNight ? 1.35 : 0.95) : 0.0;
       for (const pl of porchPointLights) {
         pl.intensity = pl.userData.baseIntensity * porchMult;
       }
@@ -1182,34 +1284,29 @@
           : 0.0;
       }
 
-      const qLights = document.getElementById("quick-lights-btn");
-      const sLights = document.getElementById("interior-lights-toggle");
-      qLights.setAttribute("aria-pressed", String(state.lightsOn));
-      qLights.textContent = state.lightsOn ? "Interior Lights: ON" : "Interior Lights: OFF";
-      sLights.setAttribute("aria-pressed", String(state.lightsOn));
-      sLights.textContent = state.lightsOn ? "Interior & Porch Lights: ON" : "Interior & Porch Lights: OFF";
+      document.getElementById("quick-lights-btn").setAttribute("aria-pressed", String(state.lightsOn));
+      document.getElementById("interior-lights-toggle").setAttribute("aria-pressed", String(state.lightsOn));
     }
 
     function applyDetailsAndBase() {
-      if (porchExtrasGroup) porchExtrasGroup.visible = state.porchExtras;
       const peBtn = document.getElementById("porch-extras-toggle");
       peBtn.setAttribute("aria-pressed", String(state.porchExtras));
-      peBtn.textContent = state.porchExtras
-        ? "Prairie Porch Lamps & Chains: ON"
-        : "Prairie Porch Lamps & Chains: OFF";
 
       const isMono = state.finish === "mono";
       for (const item of colorMeshes) {
         item.mesh.material = isMono ? mats.monoGray : item.amsMat;
+        item.mesh.visible = (state.colorFilter === "all") || (item.colorGroup === state.colorFilter);
       }
       document.querySelectorAll("[data-finish]").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.dataset.finish === state.finish));
+      });
+      document.querySelectorAll("[data-color-filter]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.colorFilter === state.colorFilter));
       });
 
       const bm = state.baseMode;
       if (platformBaseGroup) platformBaseGroup.visible = (bm === "platform");
       if (p1sBedGroup) p1sBedGroup.visible = (bm === "p1s");
-      if (interiorInsertGroup) interiorInsertGroup.visible = (bm !== "none");
 
       controls.minPolarAngle = bm === "none" ? 0.02 : 0.06;
       controls.maxPolarAngle = bm === "none" ? Math.PI - 0.02 : Math.PI * 0.495;
@@ -1218,11 +1315,12 @@
         b.setAttribute("aria-pressed", String(b.dataset.base === bm));
       });
       const hints = {
-        platform: "Marceline brick station platform & AT&SF mainline track. Switch to 360 Off to inspect the hollow underside.",
-        p1s: "Exact 256 x 256 mm Bambu Lab P1S Textured PEI plate showing N-scale 223.2 x 116.2 mm footprint & front-left AMS cutter zone.",
-        none: "360 Off: Full spherical orbit unlocked underneath the open-bottom hollow foundation flange and internal 45-degree roof shelf.",
+        platform: "Marceline brick station platform & AT&SF HO mainline track. Switch to 2x P1S Beds to compare against two 256 mm build plates.",
+        p1s: "Two side-by-side 256 x 256 mm Bambu Lab P1S Textured PEI plates at true HO 1:87.1 scale (14.99 in brick body / 16.14 in overall).",
+        none: "360 Off: Full spherical orbit unlocked underneath the dovetail foundation trays and upturned alignment curbs.",
       };
       document.getElementById("base-hint").textContent = hints[bm];
+      applyKitAndRoofTransform();
       applyEnvironmentAndLights();
     }
 
@@ -1240,16 +1338,34 @@
     }
     window.__flyCamera = flyCamera;
 
+    let prevBaseBeforeExplode = "platform";
+
     function setCameraPreset(name) {
       const presets = {
-        hero:   [[ 1.85, 0.96,  2.15], [ 0.04, 0.30,  0.04]],
-        sw:     [[ 2.38, 0.62,  0.62], [ 0.95, 0.31, -0.02]],
-        street: [[-0.45, 0.78, -2.35], [ 0.00, 0.30, -0.15]],
-        ne:     [[-2.42, 0.68,  0.58], [-0.95, 0.31,  0.00]],
-        inside: [[ 0.58, 1.58,  1.18], [ 0.00, 0.20,  0.00]],
-        finial: [[ 1.56, 0.88,  1.08], [ 0.92, 0.56,  0.34]],
-        porch:  [[ 0.74, 0.29,  1.12], [-0.12, 0.26,  0.46]],
+        hero:     [[ 1.85, 0.96,  2.15], [ 0.04, 0.30,  0.04]],
+        exploded: [[ 2.52, 1.62,  2.78], [ 0.02, 0.38,  0.02]],
+        sw:       [[ 2.38, 0.62,  0.62], [ 0.95, 0.31, -0.02]],
+        street:   [[-0.45, 0.78, -2.35], [ 0.00, 0.30, -0.15]],
+        ne:       [[-2.42, 0.68,  0.58], [-0.95, 0.31,  0.00]],
+        inside:   [[ 0.58, 1.58,  1.18], [ 0.00, 0.20,  0.00]],
+        finial:   [[ 1.56, 0.88,  1.08], [ 0.92, 0.56,  0.34]],
+        porch:    [[ 0.74, 0.29,  1.12], [-0.12, 0.26,  0.46]],
       };
+      if (name === "exploded") {
+        if (state.targetExplodeFrac < 0.85) animateExplodeTo(1.0);
+        if (state.baseMode !== "none") {
+          prevBaseBeforeExplode = state.baseMode;
+          state.baseMode = "none";
+          applyDetailsAndBase();
+        }
+        announce("Exploding 3-color HO tab-and-slot kit");
+      } else if (state.targetExplodeFrac > 0.05 && name !== "exploded") {
+        animateExplodeTo(0.0);
+        if (state.baseMode === "none") {
+          state.baseMode = prevBaseBeforeExplode || "platform";
+          applyDetailsAndBase();
+        }
+      }
       if (name === "inside" && state.targetRoofFrac < 0.85) {
         animateRoofTo(1.0);
         announce("Lifting roof lid off to view interior");
@@ -1279,8 +1395,8 @@
       controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.07;
-      controls.minDistance = 0.32;
-      controls.maxDistance = 12.0;
+      controls.minDistance = 0.28;
+      controls.maxDistance = 14.0;
       controls.target.set(0.04, 0.30, 0.04);
 
       hemiLight = new THREE.HemisphereLight(0xfff6e8, 0x333c4a, 1.15);
@@ -1291,11 +1407,11 @@
       sunMoonLight.castShadow = true;
       sunMoonLight.shadow.mapSize.set(2048, 2048);
       sunMoonLight.shadow.camera.near = 1.0;
-      sunMoonLight.shadow.camera.far = 18.0;
-      sunMoonLight.shadow.camera.left = -2.4;
-      sunMoonLight.shadow.camera.right = 2.4;
-      sunMoonLight.shadow.camera.top = 2.0;
-      sunMoonLight.shadow.camera.bottom = -2.0;
+      sunMoonLight.shadow.camera.far = 20.0;
+      sunMoonLight.shadow.camera.left = -2.8;
+      sunMoonLight.shadow.camera.right = 2.8;
+      sunMoonLight.shadow.camera.top = 2.6;
+      sunMoonLight.shadow.camera.bottom = -2.2;
       sunMoonLight.shadow.bias = -0.00035;
       scene.add(sunMoonLight);
 
@@ -1309,15 +1425,13 @@
 
       buildNightStars();
       buildMarcelinePlatformAndTrack();
-      buildP1SBed();
+      buildP1SBed(bundle.header);
       buildInteriorArchitectureAndLights();
       buildDepotMeshes(bundle.header, bundle.geos);
       buildPorchLampsAndChains(bundle.header, bundle.geos);
 
-      applyRoofPosition();
       applyDetailsAndBase();
 
-      // Raycaster for clicking directly on the chimney grab handle / roof lid in 3D!
       const raycaster = new THREE.Raycaster();
       const pointerNdc = new THREE.Vector2();
       let downPos = null;
@@ -1363,18 +1477,24 @@
           controls.target.lerpVectors(animCam.t0, animCam.t1, ease);
           if (t >= 1) animCam = null;
         }
+        let dirtyTransform = false;
         if (animRoof) {
           const tr = Math.min(1, (now - animRoof.start) / animRoof.dur);
           const easeR = tr < 0.5 ? 2 * tr * tr : 1 - Math.pow(-2 * tr + 2, 2) / 2;
           state.roofFrac = animRoof.f0 + (animRoof.f1 - animRoof.f0) * easeR;
-          if (tr >= 1) {
-            state.roofFrac = animRoof.f1;
-            animRoof = null;
-          }
-          applyRoofPosition();
-          for (const bulb of interiorBulbMeshes) {
-            bulb.visible = state.lightsOn || state.roofFrac > 0.05;
-          }
+          if (tr >= 1) { state.roofFrac = animRoof.f1; animRoof = null; }
+          dirtyTransform = true;
+        }
+        if (animExplode) {
+          const te = Math.min(1, (now - animExplode.start) / animExplode.dur);
+          const easeE = te < 0.5 ? 2 * te * te : 1 - Math.pow(-2 * te + 2, 2) / 2;
+          state.explodeFrac = animExplode.f0 + (animExplode.f1 - animExplode.f0) * easeE;
+          if (te >= 1) { state.explodeFrac = animExplode.f1; animExplode = null; }
+          dirtyTransform = true;
+        }
+        if (dirtyTransform) {
+          applyKitAndRoofTransform();
+          applyEnvironmentAndLights();
         }
         controls.autoRotate = state.autoSpin;
         controls.autoRotateSpeed = 1.1;
@@ -1386,16 +1506,65 @@
 
     // ==================== WIRE UI CONTROLS ====================
     function wireControls() {
+      initToolbarFocusgroupFallback(document.getElementById("quick-toolbar"));
+
       const roofSlider = document.getElementById("roof-slider");
+      const explodeSlider = document.getElementById("explode-slider");
       const lightSlider = document.getElementById("light-level-slider");
       syncRangeVars(roofSlider);
+      syncRangeVars(explodeSlider);
       syncRangeVars(lightSlider);
+
+      explodeSlider.addEventListener("input", () => {
+        animExplode = null;
+        state.explodeFrac = Number(explodeSlider.value) / 100;
+        state.targetExplodeFrac = state.explodeFrac;
+        applyKitAndRoofTransform();
+        applyEnvironmentAndLights();
+      });
+
+      document.getElementById("quick-explode-btn").addEventListener("click", () => {
+        const next = state.targetExplodeFrac > 0.15 ? 0.0 : 1.0;
+        animateExplodeTo(next);
+        if (next > 0.5) {
+          if (state.baseMode !== "none") prevBaseBeforeExplode = state.baseMode;
+          state.baseMode = "none";
+          applyDetailsAndBase();
+          flyCamera([2.52, 1.62, 2.78], [0.02, 0.38, 0.02]);
+          announce("Exploding 3-color HO tab-and-slot kit");
+        } else {
+          state.baseMode = prevBaseBeforeExplode || "platform";
+          applyDetailsAndBase();
+          flyCamera([1.85, 0.96, 2.15], [0.04, 0.30, 0.04]);
+          announce("Re-assembling 3-color HO depot kit");
+        }
+      });
+      document.getElementById("kit-assemble-btn").addEventListener("click", () => {
+        animateExplodeTo(0.0);
+        if (state.baseMode === "none") { state.baseMode = prevBaseBeforeExplode || "platform"; applyDetailsAndBase(); }
+        announce("Re-assembling 3-color HO depot kit");
+      });
+      document.getElementById("kit-explode-btn").addEventListener("click", () => {
+        animateExplodeTo(1.0);
+        if (state.baseMode !== "none") { prevBaseBeforeExplode = state.baseMode; state.baseMode = "none"; applyDetailsAndBase(); }
+        flyCamera([2.52, 1.62, 2.78], [0.02, 0.38, 0.02]);
+        announce("Exploding 3-color HO tab-and-slot kit");
+      });
+
+      document.querySelectorAll("[data-color-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.colorFilter = btn.dataset.colorFilter;
+          applyDetailsAndBase();
+          announce(`Showing ${state.colorFilter} filament parts`);
+        });
+      });
 
       roofSlider.addEventListener("input", () => {
         animRoof = null;
         state.roofFrac = Number(roofSlider.value) / 100;
         state.targetRoofFrac = state.roofFrac;
-        applyRoofPosition();
+        applyKitAndRoofTransform();
+        applyEnvironmentAndLights();
       });
 
       document.getElementById("quick-roof-btn").addEventListener("click", () => {
@@ -1411,22 +1580,17 @@
         announce("Raising roof lid off building");
       });
 
-      // Day / Night buttons
       document.querySelectorAll("[data-env-btn]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const nextEnv = btn.dataset.envBtn;
           if (nextEnv === state.env) return;
           state.env = nextEnv;
-          // Auto-turn interior lights on when entering Night Mode so the depot windows glow right away!
-          if (nextEnv === "night" && !state.lightsOn) {
-            state.lightsOn = true;
-          }
+          if (nextEnv === "night" && !state.lightsOn) state.lightsOn = true;
           applyEnvironmentAndLights();
           announce(nextEnv === "night" ? "Switched to Night Mode" : "Switched to Day Mode");
         });
       });
 
-      // Independent Interior & Porch Lights Toggle (works in both Day and Night modes!)
       const toggleLights = () => {
         state.lightsOn = !state.lightsOn;
         applyEnvironmentAndLights();
@@ -1441,9 +1605,7 @@
         document.getElementById("light-level-val").textContent = `${pct}%`;
         lightSlider.setAttribute("aria-valuetext", `${pct} percent interior light brightness`);
         syncRangeVars(lightSlider);
-        if (!state.lightsOn && pct > 35) {
-          state.lightsOn = true;
-        }
+        if (!state.lightsOn && pct > 35) state.lightsOn = true;
         applyEnvironmentAndLights();
       });
 
@@ -1457,7 +1619,7 @@
         btn.addEventListener("click", () => {
           state.finish = btn.dataset.finish;
           applyDetailsAndBase();
-          announce(state.finish === "mono" ? "Single-color print preview" : "4-color AMS print preview");
+          announce(state.finish === "mono" ? "Single-color print preview" : "3-color kit print preview");
         });
       });
 
@@ -1472,7 +1634,6 @@
       spinBtn.addEventListener("click", () => {
         state.autoSpin = !state.autoSpin;
         spinBtn.setAttribute("aria-pressed", String(state.autoSpin));
-        spinBtn.textContent = state.autoSpin ? "Auto-Spin Turntable: ON" : "Auto-Spin Turntable: OFF";
       });
 
       document.querySelectorAll("[data-cam]").forEach((btn) => {
@@ -1505,7 +1666,7 @@
         const bundle = await loadDepotBundle();
         initScene(bundle);
         loaderEl.hidden = true;
-        announce("3D Old Santa Fe Depot loaded and ready.");
+        announce("HO-scale 3-color Old Santa Fe Depot loaded and ready.");
       } catch (err) {
         loaderStatus.textContent = `Error loading 3D model: ${err.message || err}`;
         console.error(err);
